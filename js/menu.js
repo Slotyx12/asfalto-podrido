@@ -5,7 +5,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.datas
 const theme = () => document.body.toggleAttribute('data-nm', !!DIFFS[SAVE.diff].gore), skyFor = c => DIFFS[SAVE.diff].gore ? 'noche' : c.sky;
 async function loadCity(id, force) { // carga la ciudad elegida; si se cambia a mitad, gana la última
   const c = CITIES.find(c => c.id === id), sk = skyFor(c); if (W && W.id === id && W.sky === sk && !force) return true; const n = ++loading; $('carga').textContent = 'Cargando ' + c.name + '…'; $('carga').classList.remove('fuera');
-  try { const d = await fetchMap(id); await new Promise(r => setTimeout(r, 40)); if (n !== loading) return false; buildWorld(d, c, sk); W.sky = sk; reset('menu'); $('carga').classList.add('fuera'); return true } catch (e) { console.error(e); $('carga').textContent = 'No se ha podido cargar ' + c.name + '. Recarga la página para volver a intentarlo.'; return false }
+  try { const [d] = await Promise.all([fetchMap(id), loadPhysics(), loadCars()]); await new Promise(r => setTimeout(r, 40)); if (n !== loading) return false; buildWorld(d, c, sk); W.sky = sk; reset('menu'); $('carga').classList.add('fuera'); return true } catch (e) { console.error(e); $('carga').textContent = 'No se ha podido cargar ' + c.name + '. Recarga la página para volver a intentarlo.'; return false }
 }
 const missionList = c => '<ul>' + c.missions.map(m => { const v = min(m.n, prog(c.id)[m.k] || 0); return `<li><span>${m.t}</span><span>${v >= m.n ? 'Hecha' : v + '/' + m.n}</span><div class="bar"><i style="width:${v / m.n * 100}%"></i></div></li>` }).join('') + '</ul>';
 function garage() {

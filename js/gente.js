@@ -12,7 +12,14 @@ const PO = [[0, 1.5, 0], [0, 1.5, 0], [0, .92, 0], [-.235, 1.38, 0], [.235, 1.38
 const pMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75 }), PM = PG.map((g, i) => inst(g, i === 3 || i === 5 ? pMat : pMat, NZ, true));
 const SKIN = [0xe0ac88, 0xc68a62, 0x8d5a3c, 0xf0c8a8, 0x6a412c].map(lin), ZSK = [0x7d9a56, 0x93a56c, 0x6b8a5e, 0xa3a878].map(lin), SHIRT = [0xb03a34, 0xe8e2d4, 0x2f5f78, 0x8a4a86, 0xd8923a, 0x4a5a8a, 0x3f6a4a, 0x26262c, 0xc9b06a].map(lin), PANT = [0x2a3348, 0x3a3634, 0x5a5044, 0x20202a, 0x6a6a72].map(lin), HAIR = [0x20140e, 0x4a2c18, 0x8a6030, 0x9a9894, 0x101012].map(lin);
 let zs = [];
-function dress(gore) { for (let i = 0; i < NZ; i++) { const sk = pick(gore ? SKIN : ZSK), sh = pick(SHIRT), pa = pick(PANT), h = pick(HAIR); [sk, h, sh, sk, sk, pa, pa].forEach((c, k) => { const q = c.clone(); if (!gore && k > 1) q.multiplyScalar(.75); PM[k].setColorAt(i, q) }) } PM.forEach(m => m.instanceColor.needsUpdate = true) }
+function dress(gore) { for (let i = 0; i < NZ; i++) { const sk = pick(gore ? SKIN : ZSK), sh = pick(SHIRT), pa = pick(PANT), h = pick(HAIR); [sk, h, sh, sk, sk, pa, pa].forEach((c, k) => { const q = c.clone(); if (!gore && k > 1) q.multiplyScalar(.75); PM[k].setColorAt(i, q) }) } }
+// las poses se guardan aparte y a la tarjeta gráfica solo va la gente que está cerca y delante de la cámara
+for (const m of PM) { m.src = new Float32Array(NZ * 16); m.srcC = new Float32Array(NZ * 3); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(NZ * 3), 3); m.setMatrixAt = (i, M) => M.toArray(m.src, i * 16); m.setColorAt = (i, c) => c.toArray(m.srcC, i * 3); m.count = 0 }
+const camF = new T.Vector3();
+function packPeople() {
+  cam.getWorldDirection(camF); const p = cam.position; let n = 0; for (let i = 0; i < NZ; i++) { const z = zs[i]; if (!z || z.gone) continue; const dx = z.x - p.x, dz = z.z - p.z; if (dx * dx + dz * dz > 19600 || dx * camF.x + dz * camF.z < -10) continue; for (const m of PM) { const A = m.instanceMatrix.array, C = m.instanceColor.array, a = n * 16, b = i * 16; for (let k = 0; k < 16; k++) A[a + k] = m.src[b + k]; for (let k = 0; k < 3; k++) C[n * 3 + k] = m.srcC[i * 3 + k] } n++ }
+  for (const m of PM) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true }
+}
 const MA = new T.Matrix4(), MB = new T.Matrix4(), MR = new T.Matrix4(), QA = new T.Quaternion(), EA = new T.Euler(0, 0, 0, 'YXZ'), VA = new T.Vector3(), VS = new T.Vector3();
 const comp3 = (m, x, y, z, ry, rx, rz, s = 1) => { EA.set(rx, ry, rz); return m.compose(VA.set(x, y, z), QA.setFromEuler(EA), VS.setScalar(s)) };
 function pose(z, i, gore) { // coloca las piezas unidas al cuerpo

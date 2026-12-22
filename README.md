@@ -34,8 +34,10 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/graficos.js` | Render, cielo, texturas, partículas y calcas |
 | `js/mundo.js` | Construcción de las ciudades y monumentos |
 | `js/coches.js`, `js/gente.js` | Modelos de coches, zombis y peatones |
-| `js/juego.js` | Física, rivales y reglas |
+| `js/fisica.js` | Física con Rapier: suspensión, neumáticos, choques y daños |
+| `js/juego.js` | Rivales, reglas, cámara y marcador |
 | `js/menu.js` | Menús, tienda, configuración y teclado |
+| `tools/coches.py` | Reduce el modelo «Car Concept» a `models/deportivo.bin` |
 | `tools/mapas.py` | Genera `maps/*.json` desde OpenStreetMap |
 
 ## Despliegue en Vercel
@@ -45,4 +47,5 @@ Importa el repositorio con el framework «Other», sin comando de compilación. 
 ## Licencias de terceros
 
 - Mapas: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
-- `vendor/`: three.js r128, licencia MIT.
+- Deportivos: a partir de [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), de Khronos Group y Unity Fan, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificado, deformado y repintado.
+- `vendor/`: three.js r128 (MIT) y Rapier 0.21.0 (Apache 2.0).
