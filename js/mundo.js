@@ -109,13 +109,22 @@ function buildWorld(d, city, skyId) {
   if (clut.length) { const m = new T.Mesh(merge(clut), M.plain); m.castShadow = q > 1; m.receiveShadow = true; G.add(m) }
   // zona alcanzable desde la salida
   const n = N / 2; W.reach = new Uint8Array(n * n); const st = [], push = (i, j) => { if (i < 0 || j < 0 || i >= n || j >= n || W.reach[j * n + i]) return; const x = i * 2 - H + 1, z = j * 2 - H + 1; if (occ(x, z) > 2 || occ(x - .9, z) > 2 || occ(x + .9, z) > 2 || occ(x, z - .9) > 2 || occ(x, z + .9) > 2) return; W.reach[j * n + i] = 1; st.push(i, j) }; push(floor((startP.x + H) / 2), floor((startP.z + H) / 2)); while (st.length) { const j = st.pop(), i = st.pop(); push(i + 1, j); push(i - 1, j); push(i, j + 1); push(i, j - 1) }
-  W.map = drawMap(d, 1024, true); resetProps(); return W;
+  W.map = drawMap(d, 1024, false); W.cmap = circuitMap(); resetProps(); return W;
 }
 const parkedGeo = () => { const P = [[loft([[-2, .42, .8, 1.5], [-1.95, .34, .92, 1.68], [-1.2, .3, 1, 1.78], [.6, .3, .96, 1.78], [1.6, .32, .84, 1.72], [2, .38, .7, 1.5]], { n: 16, sub: 2 }), M4()], [loft([[-1.5, 1.33, 1.4, 1.1], [-1.2, 1.36, 1.45, 1.22], [-.1, 1.38, 1.47, 1.22], [.2, 1.34, 1.4, 1.1]], { n: 12, sub: 2 }), M4()]]; for (const x of [-.8, .8]) for (const z of [-1.25, 1.25]) P.push([cyl(.32, .32, .22, 12).rotateZ(PI / 2), M4(x, .32, z), 0x101012], [cyl(.19, .19, .24, 8).rotateZ(PI / 2), M4(x, .32, z), 0x9a9ca0]); for (const s of [-1, 1]) P.push([box(.34, .14, .08), M4(s * .56, .68, 1.93), 0xfff6e0], [box(.3, .14, .08), M4(s * .58, .76, -1.98), 0xb01810]); return merge(P) };
 const parkedGlass = () => loft([[-1.85, .92, 1.02, 1.3], [-1.5, .9, 1.38, 1.36], [-.2, .9, 1.42, 1.4], [.35, .9, 1.3, 1.36], [1, .9, .97, 1.3]], { n: 16, sub: 2 });
 function propAt(p) { const m = M4(p.x, p.y, p.z, p.a, p.rx, p.rz); if (p.k === 'lamp') { W.lampM.setMatrixAt(p.i, m); W.bulbM.setMatrixAt(p.i, p.st ? HIDE : m); if (W.poolM) { W.poolM.setMatrixAt(p.i, p.st ? HIDE : M4(p.x + sin(p.a) * 2, .19, p.z + cos(p.a) * 2)); W.poolM.instanceMatrix.needsUpdate = true } W.lampM.instanceMatrix.needsUpdate = W.bulbM.instanceMatrix.needsUpdate = true } else { W.carM.setMatrixAt(p.i, m); W.carG.setMatrixAt(p.i, m); W.carM.instanceMatrix.needsUpdate = W.carG.instanceMatrix.needsUpdate = true } }
 function resetProps() { for (const p of W.props) { Object.assign(p, { x: p.X, z: p.Z, y: p.k === 'lamp' ? .12 : 0, a: p.A, rx: 0, rz: 0, st: 0, vx: 0, vz: 0, vy: 0, w: 0 }); propAt(p) } }
 function stepProps(dt) { for (const p of W.props) { if (p.st !== 1) continue; p.x += p.vx * dt; p.z += p.vz * dt; if (isSolid(p.x, p.z)) { p.x -= p.vx * dt; p.z -= p.vz * dt; p.vx *= -.4; p.vz *= -.4 } if (p.k === 'lamp') { p.vy -= 20 * dt; p.y = max(.12, p.y + p.vy * dt); if (p.y <= .13) { p.vx *= .92; p.vz *= .92; p.rx += (PI / 2 - p.rx) * .15 } else p.rx += p.w * dt } else { p.a += p.w * dt; const d = exp(-1.8 * dt); p.vx *= d; p.vz *= d; p.w *= d; p.y = ground(p.x, p.z) } if (hypot(p.vx, p.vz) < .15 && p.y < .2) p.st = 2; propAt(p) } }
+
+// plano del circuito para el marcador: recorta la ciudad a la zona de carrera y pinta la ruta con su sentido
+function circuitMap() {
+  const X = W.route.map(r => r.x), Z = W.route.map(r => r.z), cx = (min(...X) + max(...X)) / 2, cz = (min(...Z) + max(...Z)) / 2, R = max(max(...X) - min(...X), max(...Z) - min(...Z)) / 2 + 34, S = 420, [c, x] = canvas(S), k = 1024 / (2 * W.H), f = (a, b) => [(cx + R - a) / (2 * R) * S, (cz + R - b) / (2 * R) * S];
+  x.fillStyle = '#1d161e'; x.fillRect(0, 0, S, S); x.globalAlpha = .55; x.drawImage(W.map, (W.H - cx - R) * k, (W.H - cz - R) * k, 2 * R * k, 2 * R * k, 0, 0, S, S); x.globalAlpha = 1; x.lineJoin = x.lineCap = 'round';
+  for (const [w, q] of [[19, '#1a1119'], [12, '#f6ecd2']]) { x.lineWidth = w; x.strokeStyle = q; x.beginPath(); W.route.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...f(p.x, p.z))); x.closePath(); x.stroke() }
+  x.strokeStyle = '#b3271c'; x.lineWidth = 3.5; const n = Math.round(W.len / 85); for (let i = 0; i < n; i++) { const p = routeAt(W.cps[0] + 45 + i * W.len / n), [a, b] = f(p.x, p.z); x.save(); x.translate(a, b); x.rotate(-p.h); x.beginPath(); x.moveTo(-5, 3.5); x.lineTo(0, -3.5); x.lineTo(5, 3.5); x.stroke(); x.restore() }
+  const p = routeAt(W.cps[0]), [a, b] = f(p.x, p.z); x.save(); x.translate(a, b); x.rotate(-p.h); for (let i = -4; i < 4; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#111' : '#fff'; x.fillRect(i * 5, j * 5 - 5, 5, 5) } x.restore(); return { c, f, S };
+}
 
 // plano en 2D: +x a la izquierda y +z arriba, como en la cámara
 function drawMap(d, S, route, col = {}) {

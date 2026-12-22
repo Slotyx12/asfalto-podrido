@@ -2,10 +2,12 @@
 
 Juego 3D de carreras y combate de coches para el navegador, inspirado en los clásicos de los noventa. Se corre por las calles reales de Castellbisbal, Granollers, Lleida y Barcelona contra cinco rivales.
 
-Se gana de tres formas: completando 3 vueltas, destrozando a todos los rivales o no dejando a nadie en pie antes de que se agote el tiempo.
+Se gana de tres formas: cruzando la meta en primer lugar tras 3 vueltas, destrozando a todos los rivales o no dejando a nadie en pie antes de que se agote el tiempo.
 
 - **Dificultades:** Fácil, Normal, Difícil y Nightmare. En Nightmare es de noche y hay peatones y sangre realista. Contenido violento, solo para adultos.
 - **Ciudades:** cada una tiene 3 misiones. Con 2 cumplidas se abre la siguiente. El progreso se guarda en el navegador.
+- **Carrera:** el marcador muestra tu puesto, la distancia en segundos con el rival de delante y un mapa del circuito con los objetos por colores. Ir justo detrás de otro coche da rebufo.
+- **Tienda:** los puntos de cada carrera se acumulan y sirven para comprar cuatro coches más y seis mejoras de tres niveles por coche: motor, ruedas, conducción, blindaje, armas y nitro.
 
 ## Controles
 
@@ -13,6 +15,7 @@ Se gana de tres formas: completando 3 vueltas, destrozando a todos los rivales o
 |---|---|
 | Flechas o WASD | Conducir |
 | Espacio | Derrapar |
+| Mayúsculas o N | Nitro, si lo has comprado |
 | R | Reparar (cuesta puntos) |
 | F | Volver al circuito |
 | C | Cambiar de cámara |
@@ -27,12 +30,12 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 
 | Archivo | Contenido |
 |---|---|
-| `js/datos.js` | Coches, rivales, dificultades, ciudades y misiones |
+| `js/datos.js` | Coches, mejoras, precios, premios, rivales, dificultades, ciudades y misiones |
 | `js/graficos.js` | Render, cielo, texturas, partículas y calcas |
 | `js/mundo.js` | Construcción de las ciudades y monumentos |
 | `js/coches.js`, `js/gente.js` | Modelos de coches, zombis y peatones |
 | `js/juego.js` | Física, rivales y reglas |
-| `js/menu.js` | Menús, configuración y teclado |
+| `js/menu.js` | Menús, tienda, configuración y teclado |
 | `tools/mapas.py` | Genera `maps/*.json` desde OpenStreetMap |
 
 ## Despliegue en Vercel

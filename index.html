@@ -12,7 +12,8 @@
 
 <div id="hud" hidden>
   <div class="plate" id="top"><span><b id="hLap"></b>vueltas</span><div id="clock"></div><span><b id="hZ"></b><i id="hZl">zombis</i></span><span><b id="hR"></b>rivales</span></div>
-  <div id="btns"><button id="bPause">Pausa</button></div><div id="fps" hidden></div>
+  <div class="plate" id="puesto"><div><b id="pos"></b><span id="posN"></span></div><div id="gap"></div><div class="vt">Vuelta <span id="lapT"></span></div></div>
+  <div id="fps" hidden></div>
   <div id="msg" role="status"></div>
   <div class="plate" id="pilot"><svg id="face" viewBox="0 0 100 100" aria-hidden="true">
       <path d="M8 100Q12 78 34 76H66Q88 78 92 100Z" fill="#231a24"/><path d="M38 66H62V84Q50 92 38 84Z" fill="#b9774f"/>
@@ -23,26 +24,35 @@
       <path d="M50 48L46 59H53" stroke="#9c5f3c" stroke-width="2.5" fill="none"/><path d="M66 54L71 64M64 60L73 57" stroke="#8d3a2c" stroke-width="2"/>
       <path id="mouth" d="M40 68Q50 70 60 67" stroke="#4a1512" stroke-width="3" fill="#fff" stroke-linejoin="round"/>
     </svg><div><b id="hPts"></b>Chapa<div class="bar"><i id="hDmg"></i></div><div id="power"></div></div></div>
-  <div class="plate" id="right"><canvas id="map" width="336" height="336" aria-label="Mapa"></canvas><div id="street"></div><div id="speed"></div></div>
+  <div class="plate" id="right"><canvas id="map" width="420" height="420" aria-label="Mapa del circuito con la ruta, los rivales y los objetos"></canvas><ul class="ley"></ul><div id="street"></div><button id="bPause">Pausa</button></div>
+  <div class="plate" id="speed"></div>
   <div id="touch">
     <button data-k="left" style="left:14px;bottom:22px">Izq.</button><button data-k="right" style="left:92px;bottom:22px">Der.</button>
     <button data-k="up" style="right:14px;bottom:100px">Gas</button><button data-k="down" style="right:14px;bottom:22px">Freno</button><button data-k="hand" style="right:92px;bottom:22px">Derrape</button>
-    <button data-a="repair" style="right:92px;bottom:100px">Reparar</button><button data-a="recover" style="left:14px;bottom:100px">Sacar</button>
+    <button data-a="repair" style="right:92px;bottom:100px">Reparar</button><button data-a="recover" style="left:14px;bottom:100px">Sacar</button><button data-a="nitro" style="left:92px;bottom:100px">Nitro</button>
   </div>
 </div>
 
 <main id="menu">
   <section id="inicio" class="lado">
     <header><h1>Asfalto podrido</h1><p>Carreras sin reglas por calles de verdad.</p></header>
-    <nav><button data-go="carrera" class="big">Jugar</button><button data-go="config">Configuración</button><button data-go="controles">Controles</button><button data-go="creditos">Créditos</button></nav>
+    <nav><button data-go="carrera" class="big">Jugar</button><button data-go="tienda">Tienda</button><button data-go="config">Configuración</button><button data-go="controles">Controles</button><button data-go="creditos">Créditos</button></nav>
   </section>
 
   <section id="carrera" class="hoja" hidden>
     <div class="cab"><h2>Preparar carrera</h2><button data-go="inicio">Volver</button></div>
     <h3>Ciudad</h3><div id="ciudades"></div>
     <div class="dos"><div><h3 id="mTit"></h3><p id="mTxt"></p><ul id="misiones"></ul></div>
-    <div><h3>Dificultad</h3><div id="dif"></div><p id="difTxt" role="status"></p><h3>Coche</h3><div id="cars"></div></div></div>
+    <div><h3>Dificultad</h3><div id="dif"></div><p id="difTxt" role="status"></p><h3>Coche</h3><div id="cars"></div><button data-go="tienda" id="aTienda">Ir a la tienda</button></div></div>
     <div class="pie"><p id="record"></p><button id="go" class="big">Arrancar</button></div>
+  </section>
+
+  <section id="tienda" class="lado" hidden>
+    <div class="cab"><h2>Tienda</h2><button id="tVolver">Volver</button></div>
+    <p id="saldo" role="status"></p>
+    <h3>Coches</h3><div id="tCars"></div>
+    <div id="tFicha"></div>
+    <h3 id="tMej"></h3><ul id="tUps"></ul>
   </section>
 
   <section id="config" class="hoja corta" hidden>
@@ -55,13 +65,14 @@
     <div class="fila"><label for="cGore">Sangre y desmembramientos</label><input id="cGore" type="checkbox"></div>
     <div class="fila"><label for="cShake">Temblor de cámara</label><input id="cShake" type="checkbox"></div>
     <div class="fila"><label for="cFps">Mostrar fotogramas por segundo</label><input id="cFps" type="checkbox"></div>
-    <div class="fila"><span id="borrarTxt">Borrar misiones, ciudades desbloqueadas y récords</span><button id="borrar">Borrar progreso</button></div>
+    <div class="fila"><span id="borrarTxt">Borrar misiones, ciudades, récords, coches y puntos</span><button id="borrar">Borrar progreso</button></div>
   </section>
 
   <section id="controles" class="hoja corta" hidden>
     <div class="cab"><h2>Controles</h2><button data-back>Volver</button></div>
-    <dl><dt>Flechas o WASD</dt><dd>Acelerar, frenar y girar</dd><dt>Espacio</dt><dd>Derrapar</dd><dt>R</dt><dd>Reparar, por 600 puntos</dd><dt>F</dt><dd>Volver al circuito si te atascas</dd><dt>C</dt><dd>Cambiar de cámara</dd><dt>P o Esc</dt><dd>Pausa</dd><dt>M</dt><dd>Silenciar</dd></dl>
-    <p>Hay tres formas de ganar: completar 3 vueltas, dejar fuera de combate a los cinco rivales o no dejar a nadie en pie. Sigue la flecha para llegar al siguiente control.</p>
+    <dl><dt>Flechas o WASD</dt><dd>Acelerar, frenar y girar</dd><dt>Espacio</dt><dd>Derrapar</dd><dt>Mayúsculas o N</dt><dd>Nitro, si lo has comprado</dd><dt>R</dt><dd>Reparar, por 600 puntos</dd><dt>F</dt><dd>Volver al circuito si te atascas</dd><dt>C</dt><dd>Cambiar de cámara</dd><dt>P o Esc</dt><dd>Pausa</dd><dt>M</dt><dd>Silenciar</dd></dl>
+    <p>Hay tres formas de ganar: cruzar la meta en primer lugar tras 3 vueltas, dejar fuera de combate a los cinco rivales o no dejar a nadie en pie. Si te pones justo detrás de otro coche, coges rebufo y corres más.</p>
+    <h3>Objetos en el mapa</h3><ul class="ley"></ul>
   </section>
 
   <section id="creditos" class="hoja corta" hidden>
@@ -78,7 +89,7 @@
   <section id="fin" class="lado" hidden>
     <header><h2 id="fTit"></h2><p id="fTxt"></p></header>
     <div id="fDet"></div>
-    <nav><button id="otra" class="big">Otra carrera</button><button data-go="carrera">Cambiar ciudad o coche</button><button data-go="inicio">Menú principal</button></nav>
+    <nav><button id="otra" class="big">Otra carrera</button><button data-go="carrera">Cambiar ciudad o coche</button><button data-go="tienda">Tienda</button><button data-go="inicio">Menú principal</button></nav>
   </section>
 </main>
 <div id="carga" role="status">Cargando el juego…</div>

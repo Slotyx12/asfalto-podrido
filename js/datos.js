@@ -2,19 +2,30 @@
 const CARS = [
   { name: 'La Parca', txt: 'Equilibrado', color: 0xb3150d, trim: 0x15131a, w: 2, l: 4.5, h: .62, cab: -.35, top: 46, eng: 24, grip: 5.2, mass: 1, arm: 1, shape: 'coupe' },
   { name: 'Avispón', txt: 'Rápido y frágil', color: 0xf0b010, trim: 0x15131a, w: 1.9, l: 4.2, h: .52, cab: -.45, top: 55, eng: 30, grip: 5.8, mass: .75, arm: 1.4, shape: 'coupe' },
-  { name: 'El Yunque', txt: 'Lento, pero aplasta', color: 0x3c4c55, trim: 0xc9681f, w: 2.3, l: 4.9, h: .95, cab: .25, top: 40, eng: 21, grip: 4.8, mass: 1.9, arm: .6, shape: 'truck' }];
+  { name: 'El Yunque', txt: 'Lento, pero aplasta', color: 0x3c4c55, trim: 0xc9681f, w: 2.3, l: 4.9, h: .95, cab: .25, top: 40, eng: 21, grip: 4.8, mass: 1.9, arm: .6, shape: 'truck' },
+  // de pago
+  { name: 'La Fantasma', txt: 'Furgoneta dura de pelar', color: 0xd9d6cc, trim: 0x7a1510, w: 2.2, l: 4.9, h: .95, cab: .75, top: 43, eng: 23, grip: 5, mass: 1.6, arm: .62, atk: 1.1, shape: 'van', price: 25000 },
+  { name: 'Tramuntana', txt: 'La más rápida de la calle', color: 0x1557b8, trim: 0xe8e4da, w: 2.05, l: 4.6, h: .46, cab: -.2, top: 63, eng: 34, grip: 6.6, mass: .95, arm: 1.15, shape: 'coupe', price: 60000 },
+  { name: 'El Drac', txt: 'Muerde más de lo que ladra', color: 0x1f6b35, trim: 0xe0a51c, w: 2.15, l: 4.8, h: .68, cab: -.4, top: 54, eng: 31, grip: 6, mass: 1.35, arm: .75, atk: 1.45, shape: 'muscle', price: 90000 },
+  { name: 'La Bèstia', txt: 'Ruedas gigantes, cero modales', color: 0x2a2a30, trim: 0xd8261c, w: 2.45, l: 5, h: 1, cab: .2, top: 50, eng: 29, grip: 5.8, mass: 2.6, arm: .42, atk: 1.6, shape: 'truck', wr: 1.36, lift: .3, price: 150000 }];
+// Mejoras de la tienda: tres niveles por coche
+const UPCOST = [4000, 10000, 20000];
+const UPS = [
+  { k: 'motor', name: 'Motor', txt: 'Más velocidad punta y aceleración' }, { k: 'ruedas', name: 'Ruedas', txt: 'Más agarre y mejor frenada' }, { k: 'cond', name: 'Conducción', txt: 'Volante más vivo y menos trompos' },
+  { k: 'blind', name: 'Blindaje', txt: 'Recibes menos daño' }, { k: 'armas', name: 'Armas', txt: 'Pinchos, pala y cuchillas: haces más daño' }, { k: 'nitro', name: 'Nitro', txt: 'Una carga más por carrera' }];
+const PRIZE = [6000, 3500, 2000, 1000, 500, 250]; // puntos por puesto en meta
 const RIVALS = [
   { name: 'Doña Bujía', color: 0x5b2a86, trim: 0xe8e0d0, w: 2, l: 4.4, h: .6, cab: -.3, top: 36, eng: 19, grip: 5.4, mass: 1, arm: 1.1, shape: 'coupe' },
   { name: 'El Tuercas', color: 0x127a75, trim: 0x15131a, w: 2.2, l: 4.7, h: .85, cab: .2, top: 34, eng: 18, grip: 5.2, mass: 1.4, arm: .9, shape: 'truck' },
   { name: 'Radial Ramírez', color: 0xd8590f, trim: 0x15131a, w: 1.9, l: 4.3, h: .55, cab: -.5, top: 38, eng: 21, grip: 5.6, mass: .85, arm: 1.3, shape: 'coupe' },
   { name: 'Sor Biela', color: 0xe6e0d2, trim: 0xb3150d, w: 2, l: 4.6, h: .65, cab: -.2, top: 37, eng: 20, grip: 5.4, mass: 1.1, arm: 1, shape: 'muscle' },
   { name: 'Gasóleo Gómez', color: 0x35491f, trim: 0xc9681f, w: 2.35, l: 5, h: 1, cab: .3, top: 32, eng: 17, grip: 5, mass: 1.9, arm: .75, shape: 'truck' }];
-// time: segundos iniciales · cp: segundos por control · kill: segundos por atropello · rs: velocidad rival · ra: daño que reciben · dmg: daño que recibes · hunt: cazadores
+// time: segundos iniciales · cp: segundos por control · kill: segundos por atropello · rs: velocidad rival · pace: alegría de los rivales en las curvas · ra: daño que reciben · dmg: daño que recibes · hunt: cazadores
 const DIFFS = [
-  { id: 'facil', name: 'Fácil', txt: 'Tiempo de sobra y rivales tranquilos.', time: 100, cp: 10, kill: 2, rs: .85, ra: 1.35, dmg: .4, hunt: 1, pts: 1 },
-  { id: 'normal', name: 'Normal', txt: 'La carrera tal y como se pensó.', time: 70, cp: 6.5, kill: 1.5, rs: 1, ra: 1, dmg: .6, hunt: 2, pts: 1.5 },
-  { id: 'dificil', name: 'Difícil', txt: 'El reloj aprieta y tres rivales van a por ti.', time: 55, cp: 5.5, kill: 1.2, rs: 1.12, ra: .85, dmg: .85, hunt: 3, pts: 2 },
-  { id: 'nightmare', name: 'Nightmare', txt: 'Noche cerrada, peatones en vez de zombis y sangre de verdad. Contenido violento, solo para adultos.', time: 50, cp: 4.8, kill: 1, rs: 1.2, ra: .75, dmg: 1.05, hunt: 4, pts: 3, gore: true }];
+  { id: 'facil', name: 'Fácil', txt: 'Tiempo de sobra y rivales tranquilos.', time: 100, cp: 10, kill: 2, rs: .98, pace: 1, ra: 1.35, dmg: .4, hunt: 1, pts: 1 },
+  { id: 'normal', name: 'Normal', txt: 'La carrera tal y como se pensó.', time: 70, cp: 6.5, kill: 1.5, rs: 1.15, pace: 1.17, ra: 1, dmg: .6, hunt: 2, pts: 1.5 },
+  { id: 'dificil', name: 'Difícil', txt: 'El reloj aprieta y tres rivales van a por ti.', time: 55, cp: 5.5, kill: 1.2, rs: 1.28, pace: 1.27, ra: .85, dmg: .85, hunt: 3, pts: 2 },
+  { id: 'nightmare', name: 'Nightmare', txt: 'Noche cerrada, peatones en vez de zombis y sangre de verdad. Contenido violento, solo para adultos.', time: 50, cp: 4.8, kill: 1, rs: 1.36, pace: 1.35, ra: .75, dmg: 1.05, hunt: 4, pts: 3, gore: true }];
 // Cada misión lee un contador guardado por ciudad. Con 2 de 3 cumplidas se abre la siguiente ciudad.
 const NEED = 2;
 const CITIES = [
@@ -30,7 +41,7 @@ const LAPS = 3, NZ = 120, REPAIR = 600, NCP = 8;
 
 /* ---- progreso y configuración, guardados en este navegador ---- */
 const CFG_DEF = { q: 1, music: 60, fx: 80, cam: 0, steer: 100, shake: true, gore: true, fps: false };
-const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'castellbisbal', diff: 1, car: 0 };
+const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'castellbisbal', diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {} };
 try { const s = JSON.parse(localStorage.getItem('asfalto-podrido') || '{}'); Object.assign(SAVE, s); SAVE.cfg = { ...CFG_DEF, ...s.cfg } } catch (e) { }
 const CFG = SAVE.cfg;
 const save = () => { try { localStorage.setItem('asfalto-podrido', JSON.stringify(SAVE)) } catch (e) { } };
@@ -40,5 +51,10 @@ const doneCount = c => c.missions.filter(m => missionDone(c, m)).length;
 const unlocked = i => i === 0 || (unlocked(i - 1) && doneCount(CITIES[i - 1]) >= NEED);
 { // una partida guardada no puede dejar seleccionada una ciudad bloqueada
   const i = CITIES.findIndex(c => c.id === SAVE.city); if (i < 0 || !unlocked(i)) SAVE.city = CITIES[0].id;
-  if (!DIFFS[SAVE.diff]) SAVE.diff = 1; if (!CARS[SAVE.car]) SAVE.car = 0;
+  if (!DIFFS[SAVE.diff]) SAVE.diff = 1; if (!CARS[SAVE.car] || !SAVE.own.includes(SAVE.car)) SAVE.car = 0;
 }
+
+const upsOf = i => ({ motor: 0, ruedas: 0, cond: 0, blind: 0, armas: 0, nitro: 0, ...SAVE.up[i] });
+// características del coche con sus mejoras aplicadas
+function specOf(i) { const c = CARS[i], u = upsOf(i); return { ...c, up: u, top: c.top * (1 + .05 * u.motor), eng: c.eng * (1 + .1 * u.motor), grip: c.grip * (1 + .09 * u.ruedas), brk: 1 + .12 * u.ruedas, resp: 1 + .18 * u.cond, stab: 1 - .2 * u.cond, arm: c.arm * (1 - .15 * u.blind), atk: (c.atk || 1) * (1 + .25 * u.armas), reach: u.armas > 2 ? .4 : 0, nitro: u.nitro } }
+const bank = p => { SAVE.money = floor((SAVE.money || 0) + max(0, p)); save() };
