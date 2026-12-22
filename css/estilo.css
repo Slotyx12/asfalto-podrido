@@ -20,7 +20,7 @@ button:hover{filter:brightness(1.25)}
 #msg{position:absolute;top:19%;left:0;right:0;text-align:center;font-size:clamp(24px,5vw,46px);line-height:1.05;padding:0 16px;color:#fff6dc;-webkit-text-stroke:7px #1a1119;paint-order:stroke fill;opacity:0;transition:opacity .25s}
 #msg.on{opacity:1}#msg small{display:block;font-size:.5em;margin-top:6px;-webkit-text-stroke-width:5px}
 #pilot{left:0;bottom:0;padding:0;display:flex;align-items:stretch}
-#face{width:112px;height:112px;background:#c9781f;display:block}
+#face{width:112px;height:112px;background:#c9781f;display:block;transition:transform .07s}
 #pilot>div{padding:10px 16px;width:190px}#pilot b{font-size:22px;display:block;line-height:1.2}
 .bar{height:12px;background:#4b3b4b;margin:3px 0 7px}.bar i{display:block;height:100%;width:100%;background:var(--goo)}
 #power{font-size:16px;min-height:22px}

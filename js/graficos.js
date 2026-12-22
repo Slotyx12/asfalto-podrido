@@ -155,7 +155,7 @@ class Particles {
   }
 }
 const soft = new Particles(900, false), glow = new Particles(500, true);
-const COL = { smoke: lin(0x55504e), dark: lin(0x151314), dust: lin(0xa89a84), fire: lin(0xff7a1c).multiplyScalar(3), spark: lin(0xffc060).multiplyScalar(5), goo: lin(0x5f8a14), goo2: lin(0x88b52a), blood: lin(0x7c0404), blood2: lin(0x4c0202), glass: lin(0xb8d0d8), water: lin(0xb8d4e0) };
+const COL = { smoke: lin(0x55504e), dark: lin(0x151314), dust: lin(0xa89a84), tyre: lin(0xcfcac4), fire: lin(0xff7a1c).multiplyScalar(3), spark: lin(0xffc060).multiplyScalar(5), goo: lin(0x5f8a14), goo2: lin(0x88b52a), blood: lin(0x7c0404), blood2: lin(0x4c0202), glass: lin(0xb8d0d8), water: lin(0xb8d4e0) };
 function smoke(x, y, z, n, c, o = {}) { const { v = 1.5, up = 2, s = 1.2, life = 1.2, a = .5, grow = 2.5, vx = 0, vz = 0 } = o; for (let i = 0; i < n; i++) soft.add({ x: x + rnd(-.3, .3), y, z: z + rnd(-.3, .3), vx: vx + rnd(-v, v), vy: rnd(.4, 1) * up, vz: vz + rnd(-v, v), s: s * rnd(.6, 1.3), t: life * rnd(.7, 1.3), g: 0, grow, a, c, drag: 1.2 }) }
 function sparks(x, y, z, n, vx = 0, vz = 0, v = 8) { for (let i = 0; i < n; i++) glow.add({ x, y, z, vx: vx * .4 + rnd(-v, v), vy: rnd(1, 7), vz: vz * .4 + rnd(-v, v), s: rnd(.08, .2), t: rnd(.25, .7), g: 16, a: 1, c: COL.spark, hard: true }) }
 function fire(x, y, z, n, o = {}) { const { v = 3, up = 5, s = 2 } = o; for (let i = 0; i < n; i++) glow.add({ x: x + rnd(-.5, .5), y, z: z + rnd(-.5, .5), vx: rnd(-v, v), vy: rnd(.3, 1) * up, vz: rnd(-v, v), s: s * rnd(.5, 1.3), t: rnd(.3, .9), g: 0, a: .8, c: COL.fire, grow: .8, drag: 2 }) }

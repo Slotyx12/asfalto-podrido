@@ -25,7 +25,7 @@ const DIFFS = [
   { id: 'facil', name: 'Fácil', txt: 'Tiempo de sobra y rivales tranquilos.', time: 100, cp: 10, kill: 2, rs: .94, pace: .92, ra: 1.35, dmg: .4, hunt: 1, pts: 1 },
   { id: 'normal', name: 'Normal', txt: 'La carrera tal y como se pensó.', time: 70, cp: 6.5, kill: 1.5, rs: 1.08, pace: 1.04, ra: 1, dmg: .6, hunt: 2, pts: 1.5 },
   { id: 'dificil', name: 'Difícil', txt: 'El reloj aprieta y tres rivales van a por ti.', time: 55, cp: 5.5, kill: 1.2, rs: 1.2, pace: 1.14, ra: .85, dmg: .85, hunt: 3, pts: 2 },
-  { id: 'nightmare', name: 'Nightmare', txt: 'Noche cerrada, peatones en vez de zombis y sangre de verdad. Contenido violento, solo para adultos.', time: 50, cp: 4.8, kill: 1, rs: 1.28, pace: 1.2, ra: .75, dmg: 1.05, hunt: 4, pts: 3, gore: true }];
+  { id: 'nightmare', name: 'Nightmare', txt: 'Noche cerrada, peatones en vez de zombis y mucha más sangre. Contenido violento, solo para adultos.', time: 50, cp: 4.8, kill: 1, rs: 1.28, pace: 1.2, ra: .75, dmg: 1.05, hunt: 4, pts: 3, gore: true }];
 // Cada misión lee un contador guardado por ciudad. Con 2 de 3 cumplidas se abre la siguiente ciudad.
 const NEED = 2;
 const CITIES = [

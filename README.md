@@ -14,7 +14,7 @@ Se gana de tres formas: cruzando la meta en primer lugar tras 3 vueltas, destroz
 | Tecla | Acción |
 |---|---|
 | Flechas o WASD | Conducir |
-| Espacio | Derrapar |
+| Espacio | Derrapar (girando). Atropellar derrapando da bonus |
 | Mayúsculas o N | Nitro, si lo has comprado |
 | R | Reparar (cuesta puntos) |
 | F | Volver al circuito |
