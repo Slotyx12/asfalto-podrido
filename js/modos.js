@@ -51,7 +51,7 @@ function modeStep(dt) {
 }
 const secs = n => n === 1 ? '1 segundo' : n + ' segundos';
 function modeResult() { // lo que se apunta y se cobra al acabar en los modos especiales
-  const t = S.el, id = W.id; if (S.game === 'crono' && S.win) { const b = SAVE.crono[id], rec = !b || t < b.t; if (rec) SAVE.crono[id] = { t, sp: S.splits }; const lim = W.city.extra.find(m => m.lim); if (lim && t <= lim.lim) count('crono'); return { prize: rec ? 4000 : 1500, rec: rec ? 'Es tu mejor tiempo en ' + W.city.name + '.' : 'Tu mejor tiempo es ' + lapFmt(b.t) + '.' } }
+  const t = S.el, id = W.id; if (S.game === 'crono' && S.win) { const b = SAVE.crono[id], rec = !b || t < b.t; if (rec) SAVE.crono[id] = { t, sp: S.splits }; ghostSave(t); const lim = W.city.extra.find(m => m.lim); if (lim && t <= lim.lim) count('crono'); return { prize: rec ? 4000 : 1500, rec: rec ? 'Es tu mejor tiempo en ' + W.city.name + '.' : 'Tu mejor tiempo es ' + lapFmt(b.t) + '.' } }
   if (S.game === 'superv') { const n = floor(t), b = SAVE.surv[id] || 0, rec = n > b; if (rec) SAVE.surv[id] = n; count('surv', n, true); return { prize: floor(n * 22 * D.pts), rec: rec ? 'Es tu mejor marca en ' + W.city.name + '.' : 'Tu mejor marca es de ' + secs(b) + '.' } }
   if (S.game === 'poli' && S.win) { count('poli'); return { prize: floor(5000 * D.pts), rec: '' } } return { prize: 0, rec: '' };
 }

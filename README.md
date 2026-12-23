@@ -8,6 +8,8 @@ Se gana de tres formas: cruzando la meta en primer lugar tras 3 vueltas, destroz
 - **Ciudades:** cada una tiene 3 misiones. Con 2 cumplidas se abre la siguiente. El progreso se guarda en el navegador.
 - **Carrera:** el marcador muestra tu puesto, la distancia en segundos con el rival de delante y un mapa del circuito con los objetos por colores. Ir justo detrás de otro coche da rebufo.
 - **Modos:** carrera, contrarreloj (contra tu mejor tiempo), supervivencia (oleadas sin meta) y persecución (escapar de la policía en 16 controles).
+- **Campeonato:** cuatro carreras puntuables (10, 7, 5, 3, 2 y 1 puntos, y 1 más por rival destrozado) con el clima sorteado al empezar. Los daños pasan de una a otra, y entre pruebas se repara y se cambian los neumáticos. Los tres primeros llegan a la final contra Don Cárter; quien la gana se queda con su coche.
+- **Fantasma:** en contrarreloj puedes correr contra tu mejor recorrido o contra el del líder del mes.
 - **Retos con premio:** tres por ciudad, además de las misiones. Dan puntos para la tienda y no hacen falta para abrir ciudades.
 - **Hora del día:** la de cada ciudad, amanecer, mediodía, tarde, atardecer, noche o la hora real.
 - **Clima:** seco, cambiante, lluvia, tormenta, viento, niebla, nieve, al azar o el que hace ahora en la ciudad. Cambia el agarre, la frenada y lo que se ve. La contrarreloj es siempre en seco y sin viento.
@@ -49,6 +51,8 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/modos.js` | Modos de juego, frases y carácter de los rivales, policía |
 | `js/entrada.js` | Mando, vibración y gráficos automáticos |
 | `js/marcas.js`, `api/marcas.js` | Clasificación de contrarreloj: pantalla y servidor |
+| `js/fantasma.js` | Grabación, compresión y dibujo del fantasma de la contrarreloj |
+| `js/campeonato.js` | Calendario, puntos, reparaciones, jefe final y su pantalla |
 | `js/juego.js` | Rivales, reglas, cámara y marcador |
 | `js/menu.js` | Menús, tienda, configuración y teclado |
 | `tools/coches.py` | Reduce el modelo «Car Concept» a `models/deportivo.bin` |
@@ -62,7 +66,7 @@ Importa el repositorio con el framework «Other», sin comando de compilación. 
 
 Sin base de datos, el juego la oculta y todo lo demás funciona igual. Para activarla, en el proyecto de Vercel: **Storage** → **Upstash** → **Redis**, plan gratuito, conectar al proyecto y volver a desplegar. `api/marcas.js` lee `KV_REST_API_URL` y `KV_REST_API_TOKEN`.
 
-- Guarda el apodo, el tiempo y un resumen de un código al azar del navegador. Caduca a los 62 días y cada persona puede borrar lo suyo.
+- Guarda el apodo, el tiempo, un resumen de un código al azar del navegador y, de los diez primeros de cada ciudad, el recorrido comprimido (unos 8 KB). Caduca a los 62 días y cada persona puede borrar lo suyo.
 - El servidor rechaza tiempos imposibles, pero no puede comprobar que la carrera se haya jugado de verdad.
 - Para quitar un apodo a mano, borra su entrada en `asfalto:crono:AAAA-MM:ciudad` y en la misma clave acabada en `:apodos`.
 - Pruebas: `node --test tests/marcas.test.js tests/tiempo.test.js`.

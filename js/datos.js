@@ -7,7 +7,9 @@ const CARS = [
   { name: 'La Fantasma', txt: 'Furgoneta dura de pelar', color: 0xd9d6cc, trim: 0x7a1510, w: 2.2, l: 4.9, h: .95, cab: .75, top: 43, eng: 23, grip: 5, mass: 1.6, arm: .62, atk: 1.1, shape: 'van', price: 25000 },
   { name: 'Tramuntana', txt: 'La más rápida de la calle', color: 0x1557b8, trim: 0xe8e4da, w: 2.05, l: 4.6, h: .46, cab: -.2, top: 63, eng: 34, grip: 6.6, mass: .95, arm: 1.15, shape: 'coupe', price: 60000 },
   { name: 'El Drac', txt: 'Muerde más de lo que ladra', color: 0x1f6b35, trim: 0xe0a51c, w: 2.15, l: 4.8, h: .68, cab: -.4, top: 54, eng: 31, grip: 6, mass: 1.35, arm: .75, atk: 1.45, shape: 'muscle', price: 90000 },
-  { name: 'La Bèstia', txt: 'Ruedas gigantes, cero modales', color: 0x2a2a30, trim: 0xd8261c, w: 2.45, l: 5, h: 1, cab: .2, top: 50, eng: 29, grip: 5.8, mass: 2.6, arm: .42, atk: 1.6, shape: 'truck', wr: 1.36, lift: .3, price: 150000 }];
+  { name: 'La Bèstia', txt: 'Ruedas gigantes, cero modales', color: 0x2a2a30, trim: 0xd8261c, w: 2.45, l: 5, h: 1, cab: .2, top: 50, eng: 29, grip: 5.8, mass: 2.6, arm: .42, atk: 1.6, shape: 'truck', wr: 1.36, lift: .3, price: 150000 },
+  // premio del campeonato
+  { name: 'La Mortaja', txt: 'El coche de Don Cárter', color: 0x14141a, trim: 0xd9a21b, w: 2.15, l: 4.85, h: .66, cab: -.4, top: 59, eng: 33, grip: 6.4, mass: 1.5, arm: .62, atk: 1.5, shape: 'muscle', cup: true }];
 // Mejoras de la tienda: tres niveles por coche
 const UPCOST = [4000, 10000, 20000];
 const UPS = [
@@ -51,9 +53,10 @@ const LAPS = 3, NZ = 120, REPAIR = 600, NCP = 8;
 
 /* ---- progreso y configuración, guardados en este navegador ---- */
 const CFG_DEF = { q: 1, music: 60, fx: 80, cam: 0, steer: 100, shake: true, gore: true, fps: false, auto: true, vib: true, replay: true };
-const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'castellbisbal', diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {}, game: 'carrera', hora: 'ciudad', clima: 'sorpresa', tyres: ['serie'], tyre: 'serie', crono: {}, surv: {}, gr: {}, nick: '', uid: '' };
+const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'castellbisbal', diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {}, game: 'carrera', hora: 'ciudad', clima: 'sorpresa', tyres: ['serie'], tyre: 'serie', crono: {}, fan: 'yo', surv: {}, gr: {}, nick: '', uid: '', champ: null, cups: {} };
 try { const s = JSON.parse(localStorage.getItem('asfalto-podrido') || '{}'); Object.assign(SAVE, s); SAVE.cfg = { ...CFG_DEF, ...s.cfg } } catch (e) { }
 const CFG = SAVE.cfg;
+let EV = null; const CUR = () => EV || SAVE; // en el campeonato manda la prueba; en lo demás, lo elegido en el menú
 const save = () => { try { localStorage.setItem('asfalto-podrido', JSON.stringify(SAVE)) } catch (e) { } };
 const prog = id => SAVE.prog[id] || (SAVE.prog[id] = { cars: 0, kills: 0, wins: 0, combo: 0, hard: 0, night: 0 });
 const missionDone = (c, m) => (prog(c.id)[m.k] || 0) >= m.n;
@@ -62,7 +65,7 @@ const allM = c => [...c.missions, ...c.extra];
 const unlocked = i => i === 0 || (unlocked(i - 1) && doneCount(CITIES[i - 1]) >= NEED);
 { // una partida guardada no puede dejar seleccionada una ciudad bloqueada
   const i = CITIES.findIndex(c => c.id === SAVE.city); if (i < 0 || !unlocked(i)) SAVE.city = CITIES[0].id;
-  if (!DIFFS[SAVE.diff]) SAVE.diff = 1; if (!MODES.some(m => m.id === SAVE.game)) SAVE.game = 'carrera'; if (!CARS[SAVE.car] || !SAVE.own.includes(SAVE.car)) SAVE.car = 0;
+  if (!DIFFS[SAVE.diff]) SAVE.diff = 1; if (!MODES.some(m => m.id === SAVE.game)) SAVE.game = 'carrera'; if (!CARS[SAVE.car] || !SAVE.own.includes(SAVE.car)) SAVE.car = 0; if (SAVE.champ && !(Array.isArray(SAVE.champ.cal) && CARS[SAVE.champ.car] && DIFFS[SAVE.champ.diff])) SAVE.champ = null;
 }
 
 const upsOf = i => ({ motor: 0, ruedas: 0, cond: 0, blind: 0, armas: 0, nitro: 0, ...SAVE.up[i] });

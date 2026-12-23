@@ -44,15 +44,25 @@
 <main id="menu">
   <section id="inicio" class="lado">
     <header><h1>Asfalto podrido</h1><p>Carreras sin reglas por calles de verdad.</p></header>
-    <nav><button data-go="carrera" class="big">Jugar</button><button data-go="tienda">Tienda</button><button data-go="config">Configuración</button><button data-go="controles">Controles</button><button data-go="creditos">Créditos</button></nav>
+    <nav><button data-go="carrera" class="big">Jugar</button><button data-go="campeonato" id="bChamp">Campeonato</button><button data-go="tienda">Tienda</button><button data-go="config">Configuración</button><button data-go="controles">Controles</button><button data-go="creditos">Créditos</button></nav>
   </section>
 
   <section id="carrera" class="hoja" hidden>
     <div class="cab"><h2>Preparar carrera</h2><button data-go="inicio">Volver</button></div>
     <h3>Ciudad</h3><div id="ciudades"></div>
     <div class="dos"><div><h3 id="mTit"></h3><p id="mTxt"></p><ul id="misiones"></ul><h3>Retos con premio</h3><ul id="retos"></ul></div>
-    <div><h3>Modo</h3><div id="modo"></div><p id="modoTxt" role="status"></p><h3>Dificultad</h3><div id="dif"></div><p id="difTxt" role="status"></p><h3>Hora del día</h3><div id="hora" class="varias"></div><h3 id="climaT">Clima</h3><div id="clima" class="varias"></div><p id="climaTxt" role="status"></p><p id="real" hidden><span id="realTxt" role="status"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Datos de Open-Meteo</a></p><div id="marcas" class="marcas" hidden></div><h3>Coche</h3><div id="cars"></div><h3>Neumáticos</h3><div id="neum" class="varias"></div><p id="neumTxt" role="status"></p><button data-go="tienda" id="aTienda">Ir a la tienda</button></div></div>
+    <div><h3>Modo</h3><div id="modo"></div><p id="modoTxt" role="status"></p><h3>Dificultad</h3><div id="dif"></div><p id="difTxt" role="status"></p><h3>Hora del día</h3><div id="hora" class="varias"></div><h3 id="climaT">Clima</h3><div id="clima" class="varias"></div><p id="climaTxt" role="status"></p><p id="real" hidden><span id="realTxt" role="status"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Datos de Open-Meteo</a></p><h3 id="fanT" hidden>Fantasma</h3><div id="fan" class="varias" hidden></div><p id="fanTxt" role="status" hidden></p><div id="marcas" class="marcas" hidden></div><h3>Coche</h3><div id="cars"></div><h3>Neumáticos</h3><div id="neum" class="varias"></div><p id="neumTxt" role="status"></p><button data-go="tienda" id="aTienda">Ir a la tienda</button></div></div>
     <div class="pie"><p id="record"></p><button id="go" class="big">Arrancar</button></div>
+  </section>
+
+  <section id="campeonato" class="hoja" hidden>
+    <div class="cab"><h2>Campeonato</h2><button data-go="inicio">Volver</button></div>
+    <div class="dos"><div>
+      <div id="chNew"><p id="chDone"></p><p>Una carrera en cada ciudad, aunque aún no la hayas desbloqueado, y una final para los tres primeros contra Don Cárter. El primero suma 10 puntos, y cada rival destrozado, 1 más.</p><p>El clima se sortea al empezar. Los golpes pasan de una carrera a la siguiente: entre pruebas puedes reparar y cambiar de neumáticos, pero no de coche.</p><p>Si ganas la final te quedas con su coche.</p><p id="chCups"></p>
+        <h3>Dificultad</h3><div id="chDif" class="varias"></div><p id="chDifTxt" role="status"></p><h3>Coche</h3><div id="chCars" class="fichas"></div></div>
+      <div id="chLive"><h3 id="chTit"></h3><p id="chTxt"></p><h3 id="chCoche"></h3><div class="bar"><i id="chHp"></i></div><button id="chRep"></button><h3>Neumáticos</h3><div id="chNeum" class="varias"></div><p id="chNeumTxt" role="status"></p><button data-go="tienda" id="chShop"></button></div>
+    </div><div id="chTabla"><h3>Clasificación</h3><ol id="chClas" class="tabla"></ol><h3>Pruebas</h3><ol id="chCal" class="tabla"></ol><button id="chQuit" class="flojo"></button></div></div>
+    <div class="pie"><p id="chPie"></p><button id="chGo" class="big"></button></div>
   </section>
 
   <section id="tienda" class="lado" hidden>
@@ -106,7 +116,7 @@
     <header><h2 id="fTit"></h2><p id="fTxt"></p></header>
     <div id="fDet"></div>
     <div id="fMarcas" class="marcas" hidden></div>
-    <nav><button id="otra" class="big">Otra carrera</button><button data-go="carrera">Cambiar ciudad o coche</button><button data-go="tienda">Tienda</button><button data-go="inicio">Menú principal</button></nav>
+    <nav><button id="otra" class="big">Otra carrera</button><button data-go="carrera" id="fCambia">Cambiar ciudad o coche</button><button data-go="tienda">Tienda</button><button data-go="inicio">Menú principal</button></nav>
   </section>
 </main>
 <div id="carga" role="status">Cargando el juego…</div>
@@ -125,6 +135,8 @@
 <script src="js/modos.js"></script>
 <script src="js/entrada.js"></script>
 <script src="js/marcas.js"></script>
+<script src="js/fantasma.js"></script>
+<script src="js/campeonato.js"></script>
 <script src="js/juego.js"></script>
 <script src="js/menu.js"></script>
 </body></html>
