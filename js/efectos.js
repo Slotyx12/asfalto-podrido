@@ -1,4 +1,4 @@
-// Espectáculo: piezas que se sueltan, lluvia con charcos, turbo de derrape y repetición a cámara lenta.
+// Espectáculo: piezas que se sueltan, turbo de derrape y repetición a cámara lenta.
 
 /* ---- piezas sueltas ---- */
 // cada zona recorta los triángulos de la chapa que caen dentro y los lanza como una pieza aparte
@@ -36,25 +36,6 @@ function wreckage(c) { // al reventar vuela todo lo que quedaba y un par de rued
 function mend(c) { const U = c.mesh.userData; for (const f of U.fill || []) { c.mesh.remove(f); f.geometry.dispose(); f.material.dispose() } U.fill = []; c.torn = null; U.wh.forEach(w => w.o.visible = true) }
 function stepDebris(dt) {
   for (const d of debris) { if (d.st) continue; const p = d.m.position, r = d.m.rotation; d.vy -= 20 * dt; p.x += d.vx * dt; p.y += d.vy * dt; p.z += d.vz * dt; if (isSolid(p.x, p.z)) { p.x -= d.vx * dt; p.z -= d.vz * dt; d.vx *= -.4; d.vz *= -.4 } const g = ground(p.x, p.z) + (d.own ? .07 : .16); if (p.y < g) { p.y = g; if (d.vy < -3) { d.vy *= -.35; d.vx *= .7; d.vz *= .7; d.wx *= .5; d.wz *= .5; sparks(p.x, g + .1, p.z, 3, d.vx, d.vz, 3) } else { d.vy = 0; const f = exp(-3 * dt); d.vx *= f; d.vz *= f; d.wx = d.wz = 0; d.wy *= f; const e = min(1, dt * 9), near = (v, t) => t + Math.round((v - t) / PI) * PI; r.x += (near(r.x, d.flat[0]) - r.x) * e; r.z += (near(r.z, d.flat[1]) - r.z) * e; if (hypot(d.vx, d.vz) < .3) d.st = 1 } } r.x += d.wx * dt; r.y += d.wy * dt; r.z += d.wz * dt }
-}
-
-/* ---- lluvia ---- */
-let WET = false, puds = [];
-const wetSky = s => ({ ...s, up: s.night ? 0x040509 : 0x59636d, hor: s.night ? 0x1c1416 : 0x949ea5, sun: s.night ? s.sun : 0xd4dbe0, cl: 1, I: s.I * (s.night ? .7 : .34), amb: s.amb * (s.night ? 1 : 1.25), fog: [min(30, s.fog[0]), min(330, s.fog[1])] });
-const NPUD = 80, pudM = (() => { const [c, x] = canvas(256); const s0 = seed; seed = 31; x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.filter = 'blur(5px)'; x.fillStyle = '#fff'; for (let i = 0; i < 9; i++) { x.beginPath(); x.ellipse(128 + (sr() - .5) * 100, 128 + (sr() - .5) * 80, 26 + sr() * 38, 20 + sr() * 28, sr() * 3, 0, 7); x.fill() } seed = s0; const m = inst(new T.PlaneGeometry(1, 1).rotateX(-PI / 2), new T.MeshStandardMaterial({ alphaMap: tex(c, false, false), color: lin(0x14171a), roughness: .03, metalness: .1, envMapIntensity: 1.5, transparent: true, opacity: .92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), NPUD); m.receiveShadow = true; m.renderOrder = 1; m.visible = false; return m })();
-const rainU = { t: { value: 0 }, c: { value: new T.Vector3() }, a: { value: .3 } }, rain = (() => { // la caja de gotas acompaña a la cámara
-  const n = 1500, g = new T.BufferGeometry(), P = new Float32Array(n * 6), E = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const v = [rnd(40), rnd(24), rnd(40)]; P.set([...v, ...v], i * 6); E[i * 2 + 1] = 1 } g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('e', new T.BufferAttribute(E, 1));
-  const o = new T.LineSegments(g, new T.ShaderMaterial({ uniforms: rainU, transparent: true, depthWrite: false, vertexShader: 'attribute float e;uniform float t;uniform vec3 c;varying float k;void main(){vec3 s=vec3(40.,24.,40.),v=vec3(1.6,-30.,.8);vec3 p=mod(position+v*t-c,s)-s*.5;k=1.-smoothstep(12.,20.,length(p.xz));gl_Position=projectionMatrix*viewMatrix*vec4(p+c+v*e*.022,1.);}', fragmentShader: 'uniform float a;varying float k;void main(){gl_FragColor=vec4(.78,.85,.92,a*k);}' })); o.frustumCulled = false; o.renderOrder = 7; o.visible = false; scene.add(o); return o })();
-function weather(on, sky = true) { // deja la ciudad seca o mojada
-  WET = on; if (W) W.wet = on; if (sky) setSky(skyFor(W.city), on); const M = mats(); M.road.roughness = on ? .3 : .92; M.road.color.setScalar(on ? .5 : 1); M.road.envMapIntensity = on ? 1.15 : 1; for (const k of ['walk', 'panot']) { M[k].roughness = on ? .42 : k === 'walk' ? .9 : .85; M[k].color.setScalar(on ? .66 : 1) }
-  rain.visible = pudM.visible = on; puds = []; if (!on) return; rainU.a.value = SKY.night ? .2 : .34;
-  for (let n = 0; n < 900 && puds.length < NPUD; n++) { let x, z; if (puds.length < 52) { const p = routeAt(rnd(W.len)), o = rnd(-1, 1) * (p.w - 1.5); x = p.x + cos(p.h) * o; z = p.z - sin(p.h) * o } else [x, z] = freeSpot(-2, (a, b) => occ(a, b) === 1); if (occ(x, z) !== 1 || ground(x, z) > .02 || puds.some(p => hypot(p.x - x, p.z - z) < 11)) continue; const a = rnd(3.5, 7.5), b = a * rnd(.5, .85), r = rnd(6); puds.push({ x, z, r: (a + b) / 4 * .72 }); O.position.set(x, .024, z); O.rotation.set(0, r, 0); O.scale.set(a, 1, b); O.updateMatrix(); pudM.setMatrixAt(puds.length - 1, O.matrix) }
-  for (let i = puds.length; i < NPUD; i++) pudM.setMatrixAt(i, HIDE); pudM.instanceMatrix.needsUpdate = true;
-}
-const inPud = c => WET && c.y < .4 && puds.some(p => abs(p.x - c.x) < p.r + .6 && abs(p.z - c.z) < p.r + .6);
-function rainStep(dt) {
-  if (!WET) return; for (let i = 0; i < 4; i++) { const x = cam.position.x + rnd(-16, 16), z = cam.position.z + rnd(-16, 16); if (!isSolid(x, z)) soft.add({ x, y: ground(x, z) + .06, z, vx: 0, vy: 0, vz: 0, s: .1, t: .16, g: 0, a: .5, c: COL.water, grow: 2.5 }) }
-  if (S.mode === 'menu') return; for (const c of cars) { const v = hypot(c.vx, c.vz), p = c.pud = inPud(c); if (v < 7 || c.air) continue; const s = sin(c.h), k = cos(c.h); if (p) { for (const q of [-1, 1]) drops(c.x + k * q * c.d.w * .55, .25, c.z - s * q * c.d.w * .55, 3, [COL.water], { v: 1.6, up: 2.5 + v * .07, vx: c.vx * .35 + k * q * 4, vz: c.vz * .35 - s * q * 4, s: .07 }); if (c.me && !(S.splT > S.el)) { S.splT = S.el + .35; hit(.35, 1300, .3, 'bandpass', .6) } } else if (Math.random() < dt * v * .4) smoke(c.x - s * c.d.l * .45, .3, c.z - k * c.d.l * .45, 1, COL.water, { v: .7, up: 1, s: .7, life: .45, a: .11, vx: c.vx * .4, vz: c.vz * .4 }) }
 }
 
 /* ---- turbo de derrape: se carga cruzado y se suelta al enderezar ---- */

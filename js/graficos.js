@@ -33,21 +33,20 @@ const SKIES = {
   tarde: { up: 0x4a6fae, hor: 0xf2c690, sun: 0xffcf8a, dir: [-.75, .42, .35], cl: .55, I: 2.7, amb: .5, fog: [130, 800], ex: 1.02 },
   niebla: { up: 0x9aa6ae, hor: 0xc3c7c6, sun: 0xf4ead8, dir: [-.4, .55, .5], cl: 1, I: 1.1, amb: .95, fog: [18, 230], ex: 1 },
   ocaso: { up: 0x2b3a72, hor: 0xf0875a, sun: 0xff9a58, dir: [-.62, .3, .62], cl: .62, I: 2.4, amb: .5, fog: [110, 800], ex: 1.08, lamps: .7 },
-  noche: { up: 0x05060d, hor: 0x2a1216, sun: 0xb04a3a, dir: [-.45, .5, .62], cl: .8, I: 1, amb: .5, fog: [45, 360], ex: 1.55, lamps: 1, night: 1 } };
+  amanecer: { up: 0x5a7fb8, hor: 0xf2b79c, sun: 0xffc084, dir: [.78, .22, .42], cl: .42, I: 2.2, amb: .5, fog: [80, 620], ex: 1.04, lamps: .3 },
+  luna: { up: 0x060a1c, hor: 0x1a2740, sun: 0xa4bcec, dir: [-.45, .5, .62], cl: .4, I: 1, amb: .5, fog: [60, 480], ex: 1.5, lamps: 1, night: 1 },
+  noche: { gore: 1, up: 0x05060d, hor: 0x2a1216, sun: 0xb04a3a, dir: [-.45, .5, .62], cl: .8, I: 1, amb: .5, fog: [45, 360], ex: 1.55, lamps: 1, night: 1 } };
 const pmrem = new T.PMREMGenerator(ren); let envRT = null, SKY = SKIES.dia;
-function setSky(id, wet) {
-  SKY = wet ? wetSky(SKIES[id]) : SKIES[id]; const s = SKY; skyU.up.value = lin(s.up); skyU.hor.value = lin(s.hor); skyU.sunC.value = lin(s.sun); skyU.sunD.value.set(...s.dir).normalize(); skyU.cloud.value = s.cl; skyU.night.value = s.night || 0;
-  scene.fog = new T.Fog(0, s.fog[0], s.fog[1]); scene.fog.color.copy(lin(s.hor)); sun.color.copy(lin(s.sun)); sun.intensity = s.I; hemi.color.copy(lin(s.hor)).lerp(new T.Color(1, 1, 1), .35); hemi.groundColor.copy(lin(0x6a5a4a)); hemi.intensity = s.amb;
-  beam.intensity = s.night ? 6 : wet || id === 'niebla' ? .8 : id === 'ocaso' ? .9 : 0;
-  const es = new T.Scene(), m = new T.Mesh(sky.geometry, skyMat), g = new T.Mesh(new T.CircleGeometry(900, 24).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: lin(0x4a4440).multiplyScalar(s.night ? .12 : .6) })); g.position.y = -8; es.add(m, g);
-  const tm = ren.toneMapping; ren.toneMapping = T.NoToneMapping; const rt = pmrem.fromScene(es, 0, .1, 1500); ren.toneMapping = tm; if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture; if (finalPass) finalPass.uniforms.ex.value = s.ex; ren.toneMappingExposure = s.ex;
+function setSky(id) { // hora de base; las nubes y demás las mezcla lookSky (clima.js)
+  SKY = SKYB = SKIES[id]; skyU.sunD.value.set(...SKY.dir).normalize(); skyU.night.value = SKY.night || 0; scene.fog = new T.Fog(0, ...SKY.fog); if (finalPass) finalPass.uniforms.ex.value = SKY.ex; ren.toneMappingExposure = SKY.ex; lookSky(true);
 }
 
 /* ---- posproceso ---- */
 let comp = null, finalPass = null, fxaa = null, bloom = null;
-const FINAL = { uniforms: { tDiffuse: { value: null }, t: { value: 0 }, ex: { value: 1 }, night: { value: 0 }, hurt: { value: 0 }, speed: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t,ex,night,hurt,speed;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+const FINAL = { uniforms: { tDiffuse: { value: null }, t: { value: 0 }, ex: { value: 1 }, night: { value: 0 }, hurt: { value: 0 }, speed: { value: 0 }, glare: { value: 0 }, sunP: { value: new T.Vector2() }, asp: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t,ex,night,hurt,speed,glare,asp;uniform vec2 sunP;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 q=u-.5;float r=dot(q,q);vec3 c=texture2D(tDiffuse,u).rgb;if(speed>.01){for(int i=1;i<6;i++)c+=texture2D(tDiffuse,u-q*float(i)*.012*speed*smoothstep(.02,.3,r)).rgb;c/=6.;}
+if(glare>.01){vec2 e=(u-sunP)*vec2(asp,1.);float gd=dot(e,e);c+=vec3(1.,.74,.42)*glare*(exp(-gd*22.)*2.2+exp(-gd*3.)*.62+.1);}
 c=aces(c*ex*.66);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,mix(1.12,.9,night));c=mix(c,c*c*(3.-2.*c),.35);
 c*=1.-r*mix(.55,1.1,night);c=mix(c,vec3(.45,0.,0.)*(l+.25),hurt*smoothstep(.08,.45,r));c+=(fract(sin(dot(u*913.+t,vec2(12.9,78.2)))*43758.5)-.5)*mix(.018,.045,night);gl_FragColor=vec4(c,1.);}` };
 function setQuality() {
@@ -170,6 +169,6 @@ function splat(x, z, s, grow = 1) { const m = pick(splats), d = { x, z, r: rnd(6
 function putSplat(m, i, d) { O.position.set(d.x, d.y, d.z); O.rotation.set(0, d.r, 0); O.scale.setScalar(d.s * d.k); O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.instanceMatrix.needsUpdate = true }
 const growSplats = dt => { for (const m of splats) m.d.forEach((d, i) => { if (d && d.k < d.to) { d.k = min(d.to, d.k + dt * .35); putSplat(m, i, d) } }) };
 const flatMat = (c, o) => new T.MeshBasicMaterial({ color: lin(c), transparent: true, opacity: o, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-const NT = 900, skidM = inst(new T.PlaneGeometry(.3, 1).rotateX(-PI / 2), flatMat(0x0c0b0c, .5), NT), trackM = inst(new T.PlaneGeometry(.3, 1).rotateX(-PI / 2), flatMat(0x4a0202, .7), NT); skidM.i = trackM.i = 0; skidM.renderOrder = trackM.renderOrder = 1;
+const NT = 2400, skidM = inst(new T.PlaneGeometry(.3, 1).rotateX(-PI / 2), flatMat(0x0c0b0c, .5), NT), trackM = inst(new T.PlaneGeometry(.3, 1).rotateX(-PI / 2), flatMat(0x4a0202, .7), NT); skidM.i = trackM.i = 0; skidM.renderOrder = trackM.renderOrder = 1;
 function tread(m, x, z, a, l) { O.position.set(x, ground(x, z) + .025, z); O.rotation.set(0, a, 0); O.scale.set(1, 1, l); O.updateMatrix(); m.setMatrixAt(m.i, O.matrix); m.i = (m.i + 1) % NT; m.instanceMatrix.needsUpdate = true }
 function clearFx() { soft.clear(); glow.clear(); for (const m of [...splats, skidM, trackM]) { for (let i = 0; i < m.count; i++)m.setMatrixAt(i, HIDE); m.instanceMatrix.needsUpdate = true; m.i = 0; if (m.d) m.d = [] } const s = $('sangre'); s.getContext('2d').clearRect(0, 0, s.width, s.height) }

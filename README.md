@@ -9,7 +9,9 @@ Se gana de tres formas: cruzando la meta en primer lugar tras 3 vueltas, destroz
 - **Carrera:** el marcador muestra tu puesto, la distancia en segundos con el rival de delante y un mapa del circuito con los objetos por colores. Ir justo detrás de otro coche da rebufo.
 - **Modos:** carrera, contrarreloj (contra tu mejor tiempo), supervivencia (oleadas sin meta) y persecución (escapar de la policía en 16 controles).
 - **Retos con premio:** tres por ciudad, además de las misiones. Dan puntos para la tienda y no hacen falta para abrir ciudades.
-- **Clima:** seco, con lluvia o al azar. Con lluvia hay menos agarre, y menos aún en los charcos.
+- **Hora del día:** la de cada ciudad, amanecer, mediodía, tarde, atardecer, noche o la hora real.
+- **Clima:** seco, cambiante, lluvia, tormenta, viento, niebla, nieve, al azar o el que hace ahora en la ciudad. Cambia el agarre, la frenada y lo que se ve. La contrarreloj es siempre en seco y sin viento.
+- **Neumáticos:** de serie, de seco, de lluvia y de nieve. Se compran una vez y sirven para todos los coches.
 - **Rivales:** cada uno conduce y habla a su manera. Si destrozas a uno, se acuerda en la siguiente carrera.
 - **Tienda:** los puntos de cada carrera se acumulan y sirven para comprar cuatro coches más y seis mejoras de tres niveles por coche: motor, ruedas, conducción, blindaje, armas y nitro.
 
@@ -41,7 +43,9 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/mundo.js` | Construcción de las ciudades y monumentos |
 | `js/coches.js`, `js/gente.js` | Modelos de coches, zombis y peatones |
 | `js/fisica.js` | Física con Rapier: suspensión, neumáticos, choques y daños |
-| `js/efectos.js` | Piezas sueltas, lluvia, turbo de derrape y repetición |
+| `js/clima.js` | Hora, cielo, lluvia, nieve, viento, agarre, neumáticos y tiempo real |
+| `api/tiempo.js` | Consulta el tiempo actual a Open-Meteo y lo guarda 15 minutos |
+| `js/efectos.js` | Piezas sueltas, turbo de derrape y repetición |
 | `js/modos.js` | Modos de juego, frases y carácter de los rivales, policía |
 | `js/entrada.js` | Mando, vibración y gráficos automáticos |
 | `js/marcas.js`, `api/marcas.js` | Clasificación de contrarreloj: pantalla y servidor |
@@ -61,10 +65,11 @@ Sin base de datos, el juego la oculta y todo lo demás funciona igual. Para acti
 - Guarda el apodo, el tiempo y un resumen de un código al azar del navegador. Caduca a los 62 días y cada persona puede borrar lo suyo.
 - El servidor rechaza tiempos imposibles, pero no puede comprobar que la carrera se haya jugado de verdad.
 - Para quitar un apodo a mano, borra su entrada en `asfalto:crono:AAAA-MM:ciudad` y en la misma clave acabada en `:apodos`.
-- Pruebas: `node --test tests/marcas.test.js`.
+- Pruebas: `node --test tests/marcas.test.js tests/tiempo.test.js`.
 
 ## Licencias de terceros
 
+- Tiempo real: [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su servicio gratuito es solo para uso no comercial.
 - Mapas: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
 - Deportivos: a partir de [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), de Khronos Group y Unity Fan, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificado, deformado y repintado.
 - `sounds/derrape.mp3`: [Car tire squeal skid loop](https://opengameart.org/content/car-tire-squeal-skid-loop), de Tom Haigh (audible-edge), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). `sounds/risas.mp3`: [Maniacal Laughter Pack 1](https://opengameart.org/content/maniacal-laughter-pack-1), de AuraVoice, CC0.

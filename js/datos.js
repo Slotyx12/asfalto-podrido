@@ -23,10 +23,9 @@ const RIVALS = [
 const POLI = { name: 'Patrulla', st: 'poli', cop: true, color: 0xf0f2f4, trim: 0x1c4fb4, w: 2.05, l: 4.6, h: .62, cab: -.3, top: 40, eng: 24, grip: 5.8, mass: 1.25, arm: 1, shape: 'coupe' };
 const MODES = [
   { id: 'carrera', name: 'Carrera', txt: 'Tres vueltas contra cinco rivales. Es el modo que cuenta para abrir ciudades.' },
-  { id: 'crono', name: 'Contrarreloj', txt: 'Tres vueltas a solas contra tu mejor tiempo, sin rivales, objetos ni lluvia.' },
+  { id: 'crono', name: 'Contrarreloj', txt: 'Tres vueltas a solas contra tu mejor tiempo, sin rivales ni objetos, en seco y sin viento.' },
   { id: 'superv', name: 'Supervivencia', txt: 'No hay meta. Los rivales llegan en oleadas y el reloj corre cada vez más deprisa: aguanta todo lo que puedas.' },
   { id: 'poli', name: 'Persecución', txt: 'La policía quiere pararte. Pasa por 16 controles sin que te rodeen. Si te quedas quieto junto a una patrulla, te detienen.' }];
-const WX = ['Sorpresa', 'Seco', 'Lluvia'];
 // time: segundos iniciales · cp: segundos por control · kill: segundos por atropello · rs: velocidad rival · pace: alegría de los rivales en las curvas · ra: daño que reciben · dmg: daño que recibes · hunt: cazadores
 const DIFFS = [
   { id: 'facil', name: 'Fácil', txt: 'Tiempo de sobra y rivales tranquilos.', time: 100, cp: 10, kill: 2, rs: .94, pace: .92, ra: 1.35, dmg: .4, hunt: 1, pts: 1 },
@@ -52,7 +51,7 @@ const LAPS = 3, NZ = 120, REPAIR = 600, NCP = 8;
 
 /* ---- progreso y configuración, guardados en este navegador ---- */
 const CFG_DEF = { q: 1, music: 60, fx: 80, cam: 0, steer: 100, shake: true, gore: true, fps: false, auto: true, vib: true, replay: true };
-const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'castellbisbal', diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {}, game: 'carrera', wx: 0, crono: {}, surv: {}, gr: {}, nick: '', uid: '' };
+const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'castellbisbal', diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {}, game: 'carrera', hora: 'ciudad', clima: 'sorpresa', tyres: ['serie'], tyre: 'serie', crono: {}, surv: {}, gr: {}, nick: '', uid: '' };
 try { const s = JSON.parse(localStorage.getItem('asfalto-podrido') || '{}'); Object.assign(SAVE, s); SAVE.cfg = { ...CFG_DEF, ...s.cfg } } catch (e) { }
 const CFG = SAVE.cfg;
 const save = () => { try { localStorage.setItem('asfalto-podrido', JSON.stringify(SAVE)) } catch (e) { } };

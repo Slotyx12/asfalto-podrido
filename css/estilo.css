@@ -25,7 +25,7 @@ button:hover{filter:brightness(1.25)}
 .bar{height:12px;background:#4b3b4b;margin:3px 0 7px}.bar i{display:block;height:100%;width:100%;background:var(--goo)}
 #power{font-size:16px;min-height:22px}
 #right{right:0;top:0;padding:10px;width:250px}
-#map{display:block;width:230px;height:230px}#street{font-size:16px;line-height:1.15;margin-top:8px}#right button{pointer-events:auto;width:100%;margin-top:8px}
+#map{display:block;width:230px;height:230px}#street{font-size:16px;line-height:1.15;margin-top:8px}#cielo{font-size:15px;line-height:1.2;opacity:.8}#right button{pointer-events:auto;width:100%;margin-top:8px}
 #speed{position:absolute;right:14px;bottom:14px;width:210px;height:210px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
 #puesto{left:0;top:0;min-width:150px;padding:8px 16px 10px}#puesto>div:first-child{display:flex;align-items:baseline;gap:3px}#pos{font-size:54px;line-height:1}#posN{font-size:20px}#gap{font-size:16px;line-height:1.2;min-height:19px}.vt{font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}
 .ley{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:15px;line-height:1.15}.ley li{display:flex;align-items:center;gap:7px}.ley i{width:11px;height:11px;border-radius:50%;flex:none}#controles .ley{font-size:18px;gap:8px 16px}#controles .ley i{width:15px;height:15px}
@@ -65,7 +65,7 @@ h3{font-size:19px;margin:16px 0 8px}
 #misiones,#retos,#fDet ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 #misiones li,#retos li,#fDet li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;line-height:1.2}
 #misiones .bar,#retos .bar,#fDet .bar{grid-column:1/-1;margin:2px 0 0;height:9px;background:var(--soft)}
-#dif,#modo,#clima{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}#clima{grid-template-columns:repeat(3,minmax(0,1fr))}#dif button,#modo button,#clima button{padding:0 6px}
+#dif,#modo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.varias{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.varias button{padding:0 14px}#dif button,#modo button{padding:0 6px}
 #cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #cars button{text-align:left;padding:9px 12px;font-weight:500;font-size:16px;line-height:1.2}#cars b{display:block;font-size:16px;margin-bottom:2px}
 .pie{position:sticky;bottom:0;background:var(--plate);display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 0 18px;margin-top:auto}
@@ -75,7 +75,7 @@ button:disabled{opacity:.55;cursor:not-allowed;filter:none}
 #tienda{width:min(560px,100%);background:var(--plate);color:var(--ink);justify-content:flex-start;padding-top:24px;padding-bottom:28px}#tienda p{font-size:18px;font-weight:500;margin:0}#tienda #saldo b{font-size:26px;color:var(--goo);margin-right:4px}
 #tCars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tCars button{text-align:left;padding:9px 12px;font-weight:500;font-size:16px;line-height:1.2}#tCars b{display:block;font-size:15px;margin-bottom:2px}
 #tFicha{margin-top:14px}#tFicha dl{gap:7px 16px;align-items:center;margin:8px 0 0}#tFicha dt{font-weight:500;font-size:16px;line-height:1}#tFicha .bar{margin:0}#tFicha .big{width:100%;margin-top:14px;font-size:20px}
-#tUps{list-style:none;margin:0;padding:0}#tUps li{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--soft)}#tUps strong{font-size:18px}#tUps small{display:block;font-size:16px;line-height:1.2}#tUps button{padding:0 8px}
+.lista{list-style:none;margin:0;padding:0}.lista li{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--soft)}.lista strong{font-size:18px}.lista small{display:block;font-size:16px;line-height:1.2}.lista button{padding:0 8px}
 .niv{display:inline-flex;gap:4px;margin-left:10px}.niv i{width:20px;height:8px;background:var(--soft)}.niv .si{background:var(--goo)}
 .fila{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,260px);gap:16px;align-items:center;min-height:54px;border-bottom:1px solid var(--soft)}
 .fila>:last-child{justify-self:end}.fila select,.fila input[type=range]{width:100%;height:44px}
@@ -96,7 +96,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;margin:6p
 @media(pointer:coarse){#msg{right:0}#frase{left:16px;transform:none;bottom:auto;top:calc(36% + 104px);max-width:calc(100% - 32px);width:max-content;font-size:18px}#touch button:active{filter:brightness(1.5)}}
 /* móvil tumbado: marcador arriba, mandos en las esquinas de abajo y nada encima de nada */
 @media(pointer:coarse) and (max-height:500px){#hud #top{left:50%;transform:translateX(-50%);padding:3px 12px;gap:12px}#hud #clock{font-size:22px}#hud #top span{font-size:13px}#hud #top span b{font-size:15px}#hud #puesto{top:0;padding:4px 10px}#hud #pos{font-size:26px}#hud #gap{min-height:0}#hud #pilot{top:86px}#hud #face{width:58px;height:58px}#hud #pilot>div{width:118px;font-size:14px;line-height:1.1}#hud #pilot .bar{height:8px;margin:2px 0 4px}#hud #pilot .fina{height:5px}
-#hud #right{padding:5px}#hud #map{width:112px;height:112px}#hud #right{width:122px}#hud #street{display:none}#hud #right button{position:absolute;right:122px;top:0;width:74px;margin:0;background:var(--plate)}
+#hud #right{padding:5px}#hud #map{width:112px;height:112px}#hud #right{width:122px}#hud #street,#hud #cielo{display:none}#hud #right button{position:absolute;right:122px;top:0;width:74px;margin:0;background:var(--plate)}
 #hud #speed{top:auto;bottom:6px;left:50%;margin-left:-52px;width:104px;height:104px}#msg{top:22%;font-size:26px}#frase{left:50%;transform:translateX(-50%);top:auto;bottom:116px;font-size:16px;max-width:44vw}
 #touch button{width:62px;height:62px}#touch [data-k=left]{left:12px!important;bottom:12px!important}#touch [data-k=right]{left:82px!important;bottom:12px!important}#touch [data-a=recover]{left:12px!important;bottom:82px!important;height:46px}#touch [data-a=nitro]{left:82px!important;bottom:82px!important;height:46px}
 #touch [data-k=up]{right:12px!important;bottom:82px!important}#touch [data-k=down]{right:12px!important;bottom:12px!important}#touch [data-k=hand]{right:82px!important;bottom:12px!important}#touch [data-a=repair]{right:82px!important;bottom:82px!important;height:46px}}

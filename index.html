@@ -30,7 +30,7 @@
       <path d="M50 48L46 59H53" stroke="#9c5f3c" stroke-width="2.5" fill="none"/><path d="M66 54L71 64M64 60L73 57" stroke="#8d3a2c" stroke-width="2"/>
       <path id="mouth" d="M40 68Q50 70 60 67" stroke="#4a1512" stroke-width="3" fill="#fff" stroke-linejoin="round"/>
     </svg><div><b id="hPts"></b>Chapa<div class="bar"><i id="hDmg"></i></div><div class="bar fina" title="Turbo de derrape"><i id="dCar"></i></div><div id="power"></div></div></div>
-  <div class="plate" id="right"><canvas id="map" width="420" height="420" aria-label="Mapa del circuito con la ruta, los rivales y los objetos"></canvas><ul class="ley"></ul><div id="street"></div><button id="bPause">Pausa</button></div>
+  <div class="plate" id="right"><canvas id="map" width="420" height="420" aria-label="Mapa del circuito con la ruta, los rivales y los objetos"></canvas><ul class="ley"></ul><div id="street"></div><div id="cielo"></div><button id="bPause">Pausa</button></div>
   <canvas id="speed" width="420" height="420" role="img" aria-label="Cuentakilómetros"></canvas>
   <div id="touch">
     <button data-k="left" style="left:14px;bottom:22px">Izq.</button><button data-k="right" style="left:92px;bottom:22px">Der.</button>
@@ -51,7 +51,7 @@
     <div class="cab"><h2>Preparar carrera</h2><button data-go="inicio">Volver</button></div>
     <h3>Ciudad</h3><div id="ciudades"></div>
     <div class="dos"><div><h3 id="mTit"></h3><p id="mTxt"></p><ul id="misiones"></ul><h3>Retos con premio</h3><ul id="retos"></ul></div>
-    <div><h3>Modo</h3><div id="modo"></div><p id="modoTxt" role="status"></p><h3>Dificultad</h3><div id="dif"></div><p id="difTxt" role="status"></p><h3 id="climaT">Clima</h3><div id="clima"></div><div id="marcas" class="marcas" hidden></div><h3>Coche</h3><div id="cars"></div><button data-go="tienda" id="aTienda">Ir a la tienda</button></div></div>
+    <div><h3>Modo</h3><div id="modo"></div><p id="modoTxt" role="status"></p><h3>Dificultad</h3><div id="dif"></div><p id="difTxt" role="status"></p><h3>Hora del día</h3><div id="hora" class="varias"></div><h3 id="climaT">Clima</h3><div id="clima" class="varias"></div><p id="climaTxt" role="status"></p><p id="real" hidden><span id="realTxt" role="status"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Datos de Open-Meteo</a></p><div id="marcas" class="marcas" hidden></div><h3>Coche</h3><div id="cars"></div><h3>Neumáticos</h3><div id="neum" class="varias"></div><p id="neumTxt" role="status"></p><button data-go="tienda" id="aTienda">Ir a la tienda</button></div></div>
     <div class="pie"><p id="record"></p><button id="go" class="big">Arrancar</button></div>
   </section>
 
@@ -60,7 +60,8 @@
     <p id="saldo" role="status"></p>
     <h3>Coches</h3><div id="tCars"></div>
     <div id="tFicha"></div>
-    <h3 id="tMej"></h3><ul id="tUps"></ul>
+    <h3 id="tMej"></h3><ul id="tUps" class="lista"></ul>
+    <h3>Neumáticos, para todos tus coches</h3><ul id="tNeum" class="lista"></ul>
   </section>
 
   <section id="config" class="hoja corta" hidden>
@@ -92,6 +93,7 @@
     <p>Las calles y los edificios proceden de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, © sus colaboradores, con licencia ODbL. Las calzadas se han ensanchado para poder correr y los monumentos son versiones simplificadas.</p>
     <p>Los deportivos parten de <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a>, de Khronos Group y Unity Fan, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Se ha simplificado, deformado y repintado para el juego.</p>
     <p>Derrape: <a href="https://opengameart.org/content/car-tire-squeal-skid-loop" target="_blank" rel="noopener">Car tire squeal skid loop</a>, de Tom Haigh (audible-edge), con licencia <a href="https://creativecommons.org/licenses/by/3.0/deed.es" target="_blank" rel="noopener">CC BY 3.0</a>, adaptado para sonar en bucle. Risas: <a href="https://opengameart.org/content/maniacal-laughter-pack-1" target="_blank" rel="noopener">Maniacal Laughter Pack 1</a>, de AuraVoice, con licencia CC0.</p>
+    <p>Tiempo real: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>, simplificado para el juego.</p>
     <p>Motor 3D: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>, con licencia MIT. Física: <a href="https://rapier.rs" target="_blank" rel="noopener">Rapier</a>, con licencia Apache 2.0. Inspirado en los juegos de combate sobre ruedas de los noventa. Personajes, rótulos y situaciones son inventados.</p>
   </section>
 
@@ -113,6 +115,7 @@
 <script src="vendor/three-post-r128.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/graficos.js"></script>
+<script src="js/clima.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/coches.js"></script>
 <script src="js/gente.js"></script>
