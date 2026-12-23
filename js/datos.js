@@ -15,43 +15,55 @@ const UPS = [
   { k: 'blind', name: 'Blindaje', txt: 'Recibes menos daño' }, { k: 'armas', name: 'Armas', txt: 'Pinchos, pala y cuchillas: haces más daño' }, { k: 'nitro', name: 'Nitro', txt: 'Una carga más por carrera' }];
 const PRIZE = [6000, 3500, 2000, 1000, 500, 250]; // puntos por puesto en meta
 const RIVALS = [
-  { name: 'Doña Bujía', color: 0x5b2a86, trim: 0xe8e0d0, w: 2, l: 4.4, h: .6, cab: -.3, top: 36, eng: 19, grip: 5.4, mass: 1, arm: 1.1, shape: 'coupe' },
-  { name: 'El Tuercas', color: 0x127a75, trim: 0x15131a, w: 2.2, l: 4.7, h: .85, cab: .2, top: 34, eng: 18, grip: 5.2, mass: 1.4, arm: .9, shape: 'truck' },
-  { name: 'Radial Ramírez', color: 0xd8590f, trim: 0x15131a, w: 1.9, l: 4.3, h: .55, cab: -.5, top: 38, eng: 21, grip: 5.6, mass: .85, arm: 1.3, shape: 'coupe' },
-  { name: 'Sor Biela', color: 0xe6e0d2, trim: 0xb3150d, w: 2, l: 4.6, h: .65, cab: -.2, top: 37, eng: 20, grip: 5.4, mass: 1.1, arm: 1, shape: 'muscle' },
-  { name: 'Gasóleo Gómez', color: 0x35491f, trim: 0xc9681f, w: 2.35, l: 5, h: 1, cab: .3, top: 32, eng: 17, grip: 5, mass: 1.9, arm: .75, shape: 'truck' }];
+  { name: 'Doña Bujía', st: 'limpia', color: 0x5b2a86, trim: 0xe8e0d0, w: 2, l: 4.4, h: .6, cab: -.3, top: 36, eng: 19, grip: 5.4, mass: 1, arm: 1.1, shape: 'coupe' },
+  { name: 'El Tuercas', st: 'bruto', color: 0x127a75, trim: 0x15131a, w: 2.2, l: 4.7, h: .85, cab: .2, top: 34, eng: 18, grip: 5.2, mass: 1.4, arm: .9, shape: 'truck' },
+  { name: 'Radial Ramírez', st: 'loco', color: 0xd8590f, trim: 0x15131a, w: 1.9, l: 4.3, h: .55, cab: -.5, top: 38, eng: 21, grip: 5.6, mass: .85, arm: 1.3, shape: 'coupe' },
+  { name: 'Sor Biela', st: 'rencor', color: 0xe6e0d2, trim: 0xb3150d, w: 2, l: 4.6, h: .65, cab: -.2, top: 37, eng: 20, grip: 5.4, mass: 1.1, arm: 1, shape: 'muscle' },
+  { name: 'Gasóleo Gómez', st: 'muro', color: 0x35491f, trim: 0xc9681f, w: 2.35, l: 5, h: 1, cab: .3, top: 32, eng: 17, grip: 5, mass: 1.9, arm: .75, shape: 'truck' }];
+const POLI = { name: 'Patrulla', st: 'poli', cop: true, color: 0xf0f2f4, trim: 0x1c4fb4, w: 2.05, l: 4.6, h: .62, cab: -.3, top: 40, eng: 24, grip: 5.8, mass: 1.25, arm: 1, shape: 'coupe' };
+const MODES = [
+  { id: 'carrera', name: 'Carrera', txt: 'Tres vueltas contra cinco rivales. Es el modo que cuenta para abrir ciudades.' },
+  { id: 'crono', name: 'Contrarreloj', txt: 'Tres vueltas a solas contra tu mejor tiempo, sin rivales, objetos ni lluvia.' },
+  { id: 'superv', name: 'Supervivencia', txt: 'No hay meta. Los rivales llegan en oleadas y el reloj corre cada vez más deprisa: aguanta todo lo que puedas.' },
+  { id: 'poli', name: 'Persecución', txt: 'La policía quiere pararte. Pasa por 16 controles sin que te rodeen. Si te quedas quieto junto a una patrulla, te detienen.' }];
+const WX = ['Sorpresa', 'Seco', 'Lluvia'];
 // time: segundos iniciales · cp: segundos por control · kill: segundos por atropello · rs: velocidad rival · pace: alegría de los rivales en las curvas · ra: daño que reciben · dmg: daño que recibes · hunt: cazadores
 const DIFFS = [
   { id: 'facil', name: 'Fácil', txt: 'Tiempo de sobra y rivales tranquilos.', time: 100, cp: 10, kill: 2, rs: .94, pace: .92, ra: 1.35, dmg: .4, hunt: 1, pts: 1 },
   { id: 'normal', name: 'Normal', txt: 'La carrera tal y como se pensó.', time: 70, cp: 6.5, kill: 1.5, rs: 1.08, pace: 1.04, ra: 1, dmg: .6, hunt: 2, pts: 1.5 },
   { id: 'dificil', name: 'Difícil', txt: 'El reloj aprieta y tres rivales van a por ti.', time: 55, cp: 5.5, kill: 1.2, rs: 1.2, pace: 1.14, ra: .85, dmg: .85, hunt: 3, pts: 2 },
   { id: 'nightmare', name: 'Nightmare', txt: 'Noche cerrada, peatones en vez de zombis y mucha más sangre. Contenido violento, solo para adultos.', time: 50, cp: 4.8, kill: 1, rs: 1.28, pace: 1.2, ra: .75, dmg: 1.05, hunt: 4, pts: 3, gore: true }];
-// Cada misión lee un contador guardado por ciudad. Con 2 de 3 cumplidas se abre la siguiente ciudad.
+// Cada misión lee un contador guardado por ciudad. Con 2 de las 3 primeras se abre la siguiente ciudad; las de «extra» dan puntos (p).
 const NEED = 2;
 const CITIES = [
   { id: 'castellbisbal', name: 'Castellbisbal', txt: 'Calles de pueblo entre la iglesia de Sant Vicenç y la autovía.', sky: 'dia', styles: [2, 1, 1, 2], tints: [0xf2e3c6, 0xe8c79a, 0xd9a878, 0xf6f0e2, 0xc98f6a], hills: 'montserrat',
-    missions: [{ k: 'cars', n: 3, t: 'Destroza 3 coches rivales' }, { k: 'kills', n: 40, t: 'Atropella a 40' }, { k: 'wins', n: 1, t: 'Gana una carrera' }] },
+    missions: [{ k: 'cars', n: 3, t: 'Destroza 3 coches rivales' }, { k: 'kills', n: 40, t: 'Atropella a 40' }, { k: 'wins', n: 1, t: 'Gana una carrera' }],
+    extra: [{ k: 'sweeps', n: 10, t: 'Atropella a 10 derrapando', p: 4000 }, { k: 'mini3', n: 5, t: 'Suelta 5 turbos de derrape a carga completa', p: 3000 }, { k: 'surv', n: 120, t: 'Aguanta 120 segundos en supervivencia', p: 5000 }] },
   { id: 'granollers', name: 'Granollers', txt: 'El casco antiguo y la Porxada, por la que se puede cruzar con el coche.', sky: 'tarde', styles: [0, 2, 1, 0], tints: [0xf0d9b0, 0xe2b98a, 0xd89a72, 0xeee6d6, 0xc7b9a0], hills: 'suave',
-    missions: [{ k: 'cars', n: 6, t: 'Destroza 6 coches rivales' }, { k: 'kills', n: 90, t: 'Atropella a 90' }, { k: 'combo', n: 5, t: 'Encadena 5 atropellos seguidos' }] },
+    missions: [{ k: 'cars', n: 6, t: 'Destroza 6 coches rivales' }, { k: 'kills', n: 90, t: 'Atropella a 90' }, { k: 'combo', n: 5, t: 'Encadena 5 atropellos seguidos' }],
+    extra: [{ k: 'jump', n: 25, t: 'Haz un salto de 25 metros', p: 4000 }, { k: 'clean', n: 1, t: 'Gana sin bajar del 70 % de chapa', p: 8000 }, { k: 'poli', n: 1, t: 'Escapa de la policía', p: 8000 }] },
   { id: 'lleida', name: 'Lleida', txt: 'El Eix Comercial y Blondel, con niebla y la Seu Vella vigilando.', sky: 'niebla', styles: [0, 1, 0, 3], tints: [0xe9dcc2, 0xd8b48a, 0xc99a7a, 0xe0dcd2, 0xb8a78e], hills: null,
-    missions: [{ k: 'cars', n: 10, t: 'Destroza 10 coches rivales' }, { k: 'kills', n: 150, t: 'Atropella a 150' }, { k: 'hard', n: 1, t: 'Gana en Difícil o Nightmare' }] },
+    missions: [{ k: 'cars', n: 10, t: 'Destroza 10 coches rivales' }, { k: 'kills', n: 150, t: 'Atropella a 150' }, { k: 'hard', n: 1, t: 'Gana en Difícil o Nightmare' }],
+    extra: [{ k: 'sweeps', n: 40, t: 'Atropella a 40 derrapando', p: 8000 }, { k: 'surv', n: 180, t: 'Aguanta 180 segundos en supervivencia', p: 10000 }, { k: 'crono', n: 1, lim: 140, t: 'Baja de 2:20 en contrarreloj', p: 10000 }] },
   { id: 'barcelona', name: 'Barcelona', txt: 'El Eixample alrededor de la Sagrada Família, al anochecer.', sky: 'ocaso', styles: [3, 0, 3, 3], tints: [0xf0e2c4, 0xe4cda2, 0xd6b68e, 0xe9e4da, 0xc9a98c], hills: 'suave', panot: true,
-    missions: [{ k: 'cars', n: 15, t: 'Destroza 15 coches rivales' }, { k: 'kills', n: 250, t: 'Atropella a 250' }, { k: 'night', n: 1, t: 'Gana en Nightmare' }] }];
+    missions: [{ k: 'cars', n: 15, t: 'Destroza 15 coches rivales' }, { k: 'kills', n: 250, t: 'Atropella a 250' }, { k: 'night', n: 1, t: 'Gana en Nightmare' }],
+    extra: [{ k: 'jump', n: 35, t: 'Haz un salto de 35 metros', p: 8000 }, { k: 'clean', n: 2, t: 'Gana 2 veces sin bajar del 70 % de chapa', p: 12000 }, { k: 'poli', n: 3, t: 'Escapa 3 veces de la policía', p: 15000 }] }];
 const LAPS = 3, NZ = 120, REPAIR = 600, NCP = 8;
 
 /* ---- progreso y configuración, guardados en este navegador ---- */
-const CFG_DEF = { q: 1, music: 60, fx: 80, cam: 0, steer: 100, shake: true, gore: true, fps: false };
-const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'castellbisbal', diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {} };
+const CFG_DEF = { q: 1, music: 60, fx: 80, cam: 0, steer: 100, shake: true, gore: true, fps: false, auto: true, vib: true, replay: true };
+const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'castellbisbal', diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {}, game: 'carrera', wx: 0, crono: {}, surv: {}, gr: {}, nick: '', uid: '' };
 try { const s = JSON.parse(localStorage.getItem('asfalto-podrido') || '{}'); Object.assign(SAVE, s); SAVE.cfg = { ...CFG_DEF, ...s.cfg } } catch (e) { }
 const CFG = SAVE.cfg;
 const save = () => { try { localStorage.setItem('asfalto-podrido', JSON.stringify(SAVE)) } catch (e) { } };
 const prog = id => SAVE.prog[id] || (SAVE.prog[id] = { cars: 0, kills: 0, wins: 0, combo: 0, hard: 0, night: 0 });
 const missionDone = (c, m) => (prog(c.id)[m.k] || 0) >= m.n;
 const doneCount = c => c.missions.filter(m => missionDone(c, m)).length;
+const allM = c => [...c.missions, ...c.extra];
 const unlocked = i => i === 0 || (unlocked(i - 1) && doneCount(CITIES[i - 1]) >= NEED);
 { // una partida guardada no puede dejar seleccionada una ciudad bloqueada
   const i = CITIES.findIndex(c => c.id === SAVE.city); if (i < 0 || !unlocked(i)) SAVE.city = CITIES[0].id;
-  if (!DIFFS[SAVE.diff]) SAVE.diff = 1; if (!CARS[SAVE.car] || !SAVE.own.includes(SAVE.car)) SAVE.car = 0;
+  if (!DIFFS[SAVE.diff]) SAVE.diff = 1; if (!MODES.some(m => m.id === SAVE.game)) SAVE.game = 'carrera'; if (!CARS[SAVE.car] || !SAVE.own.includes(SAVE.car)) SAVE.car = 0;
 }
 
 const upsOf = i => ({ motor: 0, ruedas: 0, cond: 0, blind: 0, armas: 0, nitro: 0, ...SAVE.up[i] });

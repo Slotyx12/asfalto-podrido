@@ -3,6 +3,11 @@
 <title>Asfalto podrido</title>
 <meta name="description" content="Juego 3D de carreras y combate de coches por las calles reales de Castellbisbal, Granollers, Lleida y Barcelona, para el navegador.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e3b844'/%3E%3Cpath d='M3 21h26v-6l-7-1-4-5h-8l-3 5-4 1z' fill='%23d8261c'/%3E%3Ccircle cx='9' cy='22' r='4' fill='%23231a24'/%3E%3Ccircle cx='23' cy='22' r='4' fill='%23231a24'/%3E%3C/svg%3E">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Asfalto podrido"><meta property="og:description" content="Carreras sin reglas en 3D por las calles de Castellbisbal, Granollers, Lleida y Barcelona. Gratis y en el navegador.">
+<meta property="og:url" content="https://asfalto-podrido.vercel.app/"><meta property="og:image" content="https://asfalto-podrido.vercel.app/img/compartir.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Un deportivo rojo derrapa por una calle de Barcelona al anochecer">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
@@ -11,10 +16,11 @@
 <canvas id="sangre" aria-hidden="true"></canvas>
 
 <div id="hud" hidden>
-  <div class="plate" id="top"><span><b id="hLap"></b>vueltas</span><div id="clock"></div><span><b id="hZ"></b><i id="hZl">zombis</i></span><span><b id="hR"></b>rivales</span></div>
+  <div class="plate" id="top"><span><b id="hLap"></b><i id="hLapN">vueltas</i></span><div id="clock"></div><span><b id="hZ"></b><i id="hZl">zombis</i></span><span><b id="hR"></b><i id="hRn">rivales</i></span></div>
   <div class="plate" id="puesto"><div><b id="pos"></b><span id="posN"></span></div><div id="gap"></div><div class="vt">Vuelta <span id="lapT"></span></div></div>
   <div id="fps" hidden></div>
   <div id="msg" role="status"></div>
+  <div id="frase"></div>
   <div class="plate" id="pilot"><svg id="face" viewBox="0 0 100 100" aria-hidden="true">
       <path d="M8 100Q12 78 34 76H66Q88 78 92 100Z" fill="#231a24"/><path d="M38 66H62V84Q50 92 38 84Z" fill="#b9774f"/>
       <path d="M26 38Q26 14 50 14T74 38V54Q72 78 50 80 28 78 26 54Z" fill="#dc9a6c"/><path d="M50 14Q74 14 74 38V54Q72 78 50 80Z" fill="#c4825a"/>
@@ -23,7 +29,7 @@
       <path id="brow" d="M30 38L46 41M70 38L54 41" stroke="#3a1d14" stroke-width="4" stroke-linecap="round" fill="none"/>
       <path d="M50 48L46 59H53" stroke="#9c5f3c" stroke-width="2.5" fill="none"/><path d="M66 54L71 64M64 60L73 57" stroke="#8d3a2c" stroke-width="2"/>
       <path id="mouth" d="M40 68Q50 70 60 67" stroke="#4a1512" stroke-width="3" fill="#fff" stroke-linejoin="round"/>
-    </svg><div><b id="hPts"></b>Chapa<div class="bar"><i id="hDmg"></i></div><div id="power"></div></div></div>
+    </svg><div><b id="hPts"></b>Chapa<div class="bar"><i id="hDmg"></i></div><div class="bar fina" title="Turbo de derrape"><i id="dCar"></i></div><div id="power"></div></div></div>
   <div class="plate" id="right"><canvas id="map" width="420" height="420" aria-label="Mapa del circuito con la ruta, los rivales y los objetos"></canvas><ul class="ley"></ul><div id="street"></div><button id="bPause">Pausa</button></div>
   <canvas id="speed" width="420" height="420" role="img" aria-label="Cuentakilómetros"></canvas>
   <div id="touch">
@@ -32,6 +38,8 @@
     <button data-a="repair" style="right:92px;bottom:100px">Reparar</button><button data-a="recover" style="left:14px;bottom:100px">Sacar</button><button data-a="nitro" style="left:92px;bottom:100px">Nitro</button>
   </div>
 </div>
+
+<button id="rep" hidden><b>Repetición</b><span>Toca o pulsa Espacio para saltarla</span></button>
 
 <main id="menu">
   <section id="inicio" class="lado">
@@ -42,8 +50,8 @@
   <section id="carrera" class="hoja" hidden>
     <div class="cab"><h2>Preparar carrera</h2><button data-go="inicio">Volver</button></div>
     <h3>Ciudad</h3><div id="ciudades"></div>
-    <div class="dos"><div><h3 id="mTit"></h3><p id="mTxt"></p><ul id="misiones"></ul></div>
-    <div><h3>Dificultad</h3><div id="dif"></div><p id="difTxt" role="status"></p><h3>Coche</h3><div id="cars"></div><button data-go="tienda" id="aTienda">Ir a la tienda</button></div></div>
+    <div class="dos"><div><h3 id="mTit"></h3><p id="mTxt"></p><ul id="misiones"></ul><h3>Retos con premio</h3><ul id="retos"></ul></div>
+    <div><h3>Modo</h3><div id="modo"></div><p id="modoTxt" role="status"></p><h3>Dificultad</h3><div id="dif"></div><p id="difTxt" role="status"></p><h3 id="climaT">Clima</h3><div id="clima"></div><div id="marcas" class="marcas" hidden></div><h3>Coche</h3><div id="cars"></div><button data-go="tienda" id="aTienda">Ir a la tienda</button></div></div>
     <div class="pie"><p id="record"></p><button id="go" class="big">Arrancar</button></div>
   </section>
 
@@ -57,20 +65,24 @@
 
   <section id="config" class="hoja corta" hidden>
     <div class="cab"><h2>Configuración</h2><button data-back>Volver</button></div>
-    <div class="fila"><label for="cQ">Gráficos</label><select id="cQ"><option value="0">Bajos, para equipos modestos</option><option value="1">Medios</option><option value="2">Altos</option></select></div>
+    <div class="fila"><label for="cQ">Gráficos</label><select id="cQ"><option value="a">Automáticos</option><option value="0">Bajos, para equipos modestos</option><option value="1">Medios</option><option value="2">Altos</option></select></div>
     <div class="fila"><label for="cMusic">Música <output id="oMusic"></output></label><input id="cMusic" type="range" min="0" max="100" step="5"></div>
     <div class="fila"><label for="cFx">Efectos <output id="oFx"></output></label><input id="cFx" type="range" min="0" max="100" step="5"></div>
     <div class="fila"><label for="cSteer">Sensibilidad del volante <output id="oSteer"></output></label><input id="cSteer" type="range" min="60" max="150" step="5"></div>
     <div class="fila"><label for="cCam">Cámara</label><select id="cCam"><option value="0">Detrás del coche</option><option value="1">Capó</option><option value="2">Desde arriba</option></select></div>
     <div class="fila"><label for="cGore">Sangre y desmembramientos</label><input id="cGore" type="checkbox"></div>
     <div class="fila"><label for="cShake">Temblor de cámara</label><input id="cShake" type="checkbox"></div>
+    <div class="fila"><label for="cRep">Repeticiones a cámara lenta</label><input id="cRep" type="checkbox"></div>
+    <div class="fila"><label for="cVib">Vibración en móvil y mando</label><input id="cVib" type="checkbox"></div>
     <div class="fila"><label for="cFps">Mostrar fotogramas por segundo</label><input id="cFps" type="checkbox"></div>
     <div class="fila"><span id="borrarTxt">Borrar misiones, ciudades, récords, coches y puntos</span><button id="borrar">Borrar progreso</button></div>
   </section>
 
   <section id="controles" class="hoja corta" hidden>
     <div class="cab"><h2>Controles</h2><button data-back>Volver</button></div>
-    <dl><dt>Flechas o WASD</dt><dd>Acelerar, frenar y girar</dd><dt>Espacio</dt><dd>Derrapar: púlsalo girando y mantén el giro. Atropellar de lado da bonus</dd><dt>Mayúsculas o N</dt><dd>Nitro, si lo has comprado</dd><dt>R</dt><dd>Reparar, por 600 puntos</dd><dt>F</dt><dd>Volver al circuito si te atascas</dd><dt>C</dt><dd>Cambiar de cámara</dd><dt>P o Esc</dt><dd>Pausa</dd><dt>M</dt><dd>Silenciar</dd></dl>
+    <dl><dt>Flechas o WASD</dt><dd>Acelerar, frenar y girar</dd><dt>Espacio</dt><dd>Derrapar: púlsalo girando y mantén el giro. Cuanto más aguantes cruzado, más turbo al enderezar. Atropellar de lado da bonus</dd><dt>Mayúsculas o N</dt><dd>Nitro, si lo has comprado</dd><dt>R</dt><dd>Reparar, por 600 puntos</dd><dt>F</dt><dd>Volver al circuito si te atascas</dd><dt>C</dt><dd>Cambiar de cámara</dd><dt>P o Esc</dt><dd>Pausa</dd><dt>M</dt><dd>Silenciar</dd></dl>
+    <h3>Con mando</h3><dl><dt>Gatillos</dt><dd>Acelerar y frenar</dd><dt>Joystick izquierdo o cruceta</dt><dd>Girar</dd><dt>A o RB</dt><dd>Derrapar</dd><dt>B</dt><dd>Nitro</dd><dt>X</dt><dd>Reparar</dd><dt>Y</dt><dd>Cambiar de cámara</dd><dt>LB</dt><dd>Volver al circuito</dd><dt>Start</dt><dd>Pausa</dd></dl>
+    <h3>Cómo se gana una carrera</h3>
     <p>Hay tres formas de ganar: cruzar la meta en primer lugar tras 3 vueltas, dejar fuera de combate a los cinco rivales o no dejar a nadie en pie. Si te pones justo detrás de otro coche, coges rebufo y corres más.</p>
     <h3>Objetos en el mapa</h3><ul class="ley"></ul>
   </section>
@@ -91,6 +103,7 @@
   <section id="fin" class="lado" hidden>
     <header><h2 id="fTit"></h2><p id="fTxt"></p></header>
     <div id="fDet"></div>
+    <div id="fMarcas" class="marcas" hidden></div>
     <nav><button id="otra" class="big">Otra carrera</button><button data-go="carrera">Cambiar ciudad o coche</button><button data-go="tienda">Tienda</button><button data-go="inicio">Menú principal</button></nav>
   </section>
 </main>
@@ -105,6 +118,10 @@
 <script src="js/gente.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/fisica.js"></script>
+<script src="js/efectos.js"></script>
+<script src="js/modos.js"></script>
+<script src="js/entrada.js"></script>
+<script src="js/marcas.js"></script>
 <script src="js/juego.js"></script>
 <script src="js/menu.js"></script>
 </body></html>

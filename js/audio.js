@@ -1,11 +1,12 @@
 // Sonido: motor, golpes, gritos y música sintetizados, más risas y derrape grabados, con volumen separado para música y efectos.
-let ac, busM, busF, eng, skidS, noise, muted = false, nextN = 0, beat = 0;
+let ac, busM, busF, eng, rainS, skidS, noise, muted = false, nextN = 0, beat = 0;
 function volumes() { if (!ac) return; busM.gain.value = muted ? 0 : CFG.music / 100 * .8; busF.gain.value = muted ? 0 : CFG.fx / 100 * .7 }
 function audio() {
   if (ac) { ac.resume(); return } try { ac = new (window.AudioContext || webkitAudioContext)() } catch (e) { ac = null; return }
   const cp = ac.createDynamicsCompressor(); cp.connect(ac.destination); busM = ac.createGain(); busF = ac.createGain(); busM.connect(cp); busF.connect(cp); volumes();
   noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const n = noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = rnd(-1, 1);
   const f = ac.createBiquadFilter(), g = ac.createGain(), a = ac.createOscillator(), b = ac.createOscillator(); f.frequency.value = 420; f.Q.value = 3; a.type = 'sawtooth'; b.type = 'square'; g.gain.value = 0; a.connect(f); b.connect(f); f.connect(g); g.connect(busF); a.start(); b.start(); eng = { a, b, f, g };
+  { const s = ac.createBufferSource(), h = ac.createBiquadFilter(), l = ac.createBiquadFilter(); rainS = ac.createGain(); rainS.gain.value = 0; s.buffer = noise; s.loop = true; h.type = 'highpass'; h.frequency.value = 700; l.frequency.value = 5200; s.connect(h); h.connect(l); l.connect(rainS); rainS.connect(busF); s.start() } // lluvia
   loadSounds(ac);
 }
 function hit(dur, freq, vol, type = 'lowpass', rate = 1, bus = busF) { if (!ac || muted) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; s.playbackRate.value = rate; f.type = type; f.frequency.setValueAtTime(freq, t); f.frequency.exponentialRampToValueAtTime(max(40, freq * .2), t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); s.connect(f); f.connect(g); g.connect(bus); s.start(t, rnd(.4), dur) }

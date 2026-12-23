@@ -35,10 +35,10 @@ const SKIES = {
   ocaso: { up: 0x2b3a72, hor: 0xf0875a, sun: 0xff9a58, dir: [-.62, .3, .62], cl: .62, I: 2.4, amb: .5, fog: [110, 800], ex: 1.08, lamps: .7 },
   noche: { up: 0x05060d, hor: 0x2a1216, sun: 0xb04a3a, dir: [-.45, .5, .62], cl: .8, I: 1, amb: .5, fog: [45, 360], ex: 1.55, lamps: 1, night: 1 } };
 const pmrem = new T.PMREMGenerator(ren); let envRT = null, SKY = SKIES.dia;
-function setSky(id) {
-  SKY = SKIES[id]; const s = SKY; skyU.up.value = lin(s.up); skyU.hor.value = lin(s.hor); skyU.sunC.value = lin(s.sun); skyU.sunD.value.set(...s.dir).normalize(); skyU.cloud.value = s.cl; skyU.night.value = s.night || 0;
+function setSky(id, wet) {
+  SKY = wet ? wetSky(SKIES[id]) : SKIES[id]; const s = SKY; skyU.up.value = lin(s.up); skyU.hor.value = lin(s.hor); skyU.sunC.value = lin(s.sun); skyU.sunD.value.set(...s.dir).normalize(); skyU.cloud.value = s.cl; skyU.night.value = s.night || 0;
   scene.fog = new T.Fog(0, s.fog[0], s.fog[1]); scene.fog.color.copy(lin(s.hor)); sun.color.copy(lin(s.sun)); sun.intensity = s.I; hemi.color.copy(lin(s.hor)).lerp(new T.Color(1, 1, 1), .35); hemi.groundColor.copy(lin(0x6a5a4a)); hemi.intensity = s.amb;
-  beam.intensity = s.night ? 6 : id === 'niebla' ? .8 : id === 'ocaso' ? .9 : 0;
+  beam.intensity = s.night ? 6 : wet || id === 'niebla' ? .8 : id === 'ocaso' ? .9 : 0;
   const es = new T.Scene(), m = new T.Mesh(sky.geometry, skyMat), g = new T.Mesh(new T.CircleGeometry(900, 24).rotateX(-PI / 2), new T.MeshBasicMaterial({ color: lin(0x4a4440).multiplyScalar(s.night ? .12 : .6) })); g.position.y = -8; es.add(m, g);
   const tm = ren.toneMapping; ren.toneMapping = T.NoToneMapping; const rt = pmrem.fromScene(es, 0, .1, 1500); ren.toneMapping = tm; if (envRT) envRT.dispose(); envRT = rt; scene.environment = rt.texture; if (finalPass) finalPass.uniforms.ex.value = s.ex; ren.toneMappingExposure = s.ex;
 }
@@ -51,7 +51,7 @@ void main(){vec2 q=u-.5;float r=dot(q,q);vec3 c=texture2D(tDiffuse,u).rgb;if(spe
 c=aces(c*ex*.66);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,mix(1.12,.9,night));c=mix(c,c*c*(3.-2.*c),.35);
 c*=1.-r*mix(.55,1.1,night);c=mix(c,vec3(.45,0.,0.)*(l+.25),hurt*smoothstep(.08,.45,r));c+=(fract(sin(dot(u*913.+t,vec2(12.9,78.2)))*43758.5)-.5)*mix(.018,.045,night);gl_FragColor=vec4(c,1.);}` };
 function setQuality() {
-  const q = CFG.q; ren.setPixelRatio(min(devicePixelRatio || 1, [.8, 1, 1.6][q])); ren.shadowMap.enabled = q > 0; const sz = q > 1 ? 2048 : 1024;
+  const q = CFG.q; ren.setPixelRatio(min(devicePixelRatio || 1, [.8, 1, 1.6][q]) * RS); ren.shadowMap.enabled = q > 0; const sz = q > 1 ? 2048 : 1024;
   if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null } }
   if (q === 0) { comp = finalPass = fxaa = bloom = null; ren.toneMapping = T.ACESFilmicToneMapping; ren.outputEncoding = T.sRGBEncoding }
   else {

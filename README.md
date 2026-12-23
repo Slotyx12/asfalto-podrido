@@ -7,6 +7,10 @@ Se gana de tres formas: cruzando la meta en primer lugar tras 3 vueltas, destroz
 - **Dificultades:** Fácil, Normal, Difícil y Nightmare. En Nightmare es de noche y hay peatones y sangre realista. Contenido violento, solo para adultos.
 - **Ciudades:** cada una tiene 3 misiones. Con 2 cumplidas se abre la siguiente. El progreso se guarda en el navegador.
 - **Carrera:** el marcador muestra tu puesto, la distancia en segundos con el rival de delante y un mapa del circuito con los objetos por colores. Ir justo detrás de otro coche da rebufo.
+- **Modos:** carrera, contrarreloj (contra tu mejor tiempo), supervivencia (oleadas sin meta) y persecución (escapar de la policía en 16 controles).
+- **Retos con premio:** tres por ciudad, además de las misiones. Dan puntos para la tienda y no hacen falta para abrir ciudades.
+- **Clima:** seco, con lluvia o al azar. Con lluvia hay menos agarre, y menos aún en los charcos.
+- **Rivales:** cada uno conduce y habla a su manera. Si destrozas a uno, se acuerda en la siguiente carrera.
 - **Tienda:** los puntos de cada carrera se acumulan y sirven para comprar cuatro coches más y seis mejoras de tres niveles por coche: motor, ruedas, conducción, blindaje, armas y nitro.
 
 ## Controles
@@ -22,6 +26,8 @@ Se gana de tres formas: cruzando la meta en primer lugar tras 3 vueltas, destroz
 | P o Esc | Pausa |
 | M | Silenciar |
 
+Con mando: gatillos para acelerar y frenar, joystick o cruceta para girar, A o RB derrapar, B nitro, X reparar, Y cámara, LB volver al circuito y Start pausa.
+
 ## Desarrollo
 
 Sitio estático, sin compilación. Necesita un servidor local, porque los mapas se cargan con `fetch`:
@@ -35,6 +41,10 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/mundo.js` | Construcción de las ciudades y monumentos |
 | `js/coches.js`, `js/gente.js` | Modelos de coches, zombis y peatones |
 | `js/fisica.js` | Física con Rapier: suspensión, neumáticos, choques y daños |
+| `js/efectos.js` | Piezas sueltas, lluvia, turbo de derrape y repetición |
+| `js/modos.js` | Modos de juego, frases y carácter de los rivales, policía |
+| `js/entrada.js` | Mando, vibración y gráficos automáticos |
+| `js/marcas.js`, `api/marcas.js` | Clasificación de contrarreloj: pantalla y servidor |
 | `js/juego.js` | Rivales, reglas, cámara y marcador |
 | `js/menu.js` | Menús, tienda, configuración y teclado |
 | `tools/coches.py` | Reduce el modelo «Car Concept» a `models/deportivo.bin` |
@@ -43,6 +53,15 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 ## Despliegue en Vercel
 
 Importa el repositorio con el framework «Other», sin comando de compilación. Cada push a `main` publica una versión nueva.
+
+## Clasificación de contrarreloj (opcional)
+
+Sin base de datos, el juego la oculta y todo lo demás funciona igual. Para activarla, en el proyecto de Vercel: **Storage** → **Upstash** → **Redis**, plan gratuito, conectar al proyecto y volver a desplegar. `api/marcas.js` lee `KV_REST_API_URL` y `KV_REST_API_TOKEN`.
+
+- Guarda el apodo, el tiempo y un resumen de un código al azar del navegador. Caduca a los 62 días y cada persona puede borrar lo suyo.
+- El servidor rechaza tiempos imposibles, pero no puede comprobar que la carrera se haya jugado de verdad.
+- Para quitar un apodo a mano, borra su entrada en `asfalto:crono:AAAA-MM:ciudad` y en la misma clave acabada en `:apodos`.
+- Pruebas: `node --test tests/marcas.test.js`.
 
 ## Licencias de terceros
 
