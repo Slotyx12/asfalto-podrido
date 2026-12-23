@@ -4,9 +4,11 @@ const { createHash } = require('crypto');
 const CIUDADES = { castellbisbal: 1477, granollers: 1824, lleida: 1335, barcelona: 1362 }; // metros por vuelta
 const MIN_MS = c => Math.round((CIUDADES[c] * 3) / 62 * 1000), MAX_MS = 20 * 60e3, TOPE = 500, CADUCA = 62 * 86400, POR_MINUTO = 60;
 const FEOS = /(put[ao]|mierd|cabr[oó]n|gilipoll|maric[oó]n|subnormal|nazi|hitler|zorra|follar|polla|coño|nigg|fuck|bitch|cunt|faggot)/i;
-const url = () => process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, clave = () => process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Vercel puede anteponer un prefijo a los nombres (STORAGE_KV_REST_API_URL); la dirección y la clave han de llevar el mismo
+const NOMBRES = [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']];
+function acceso() { const E = process.env; for (const [u, t] of NOMBRES) for (const k of Object.keys(E).sort((a, b) => a.length - b.length)) if (k === u || k.endsWith('_' + u)) { const q = k.slice(0, -u.length) + t; if (E[k] && E[q]) return { url: E[k], clave: E[q] } } return null }
 async function redis(cmds) {
-  const r = await fetch(url().replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + clave(), 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) }); if (!r.ok) throw new Error('redis ' + r.status);
+  const { url, clave } = acceso(), r = await fetch(url.replace(/\/$/, '') + '/pipeline', { method: 'POST', headers: { Authorization: 'Bearer ' + clave, 'Content-Type': 'application/json' }, body: JSON.stringify(cmds) }); if (!r.ok) throw new Error('redis ' + r.status);
   return (await r.json()).map(x => { if (x.error) throw new Error(x.error); return x.result });
 }
 const mes = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit' }).format(d).slice(0, 7);
@@ -18,7 +20,7 @@ async function tabla(c, yo) {
 module.exports = async (req, res) => {
   const di = (s, o) => { res.statusCode = s; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(o)) };
   try {
-    if (!url() || !clave()) return di(503, { apagado: true }); const c = new URL(req.url, 'http://x').searchParams.get('ciudad'); if (!Object.hasOwn(CIUDADES, c || '')) return di(400, { error: 'Ciudad desconocida.' });
+    if (!acceso()) return di(503, { apagado: true }); const c = new URL(req.url, 'http://x').searchParams.get('ciudad'); if (!Object.hasOwn(CIUDADES, c || '')) return di(400, { error: 'Ciudad desconocida.' });
     const u = req.headers['x-piloto'], ok = typeof u === 'string' && /^[0-9a-f]{32}$/.test(u), yo = ok ? resumen(u) : null; if (req.method === 'GET') return di(200, await tabla(c, yo)); if (!['POST', 'DELETE'].includes(req.method)) return di(405, { error: 'Método no permitido.' }); if (!yo) return di(400, { error: 'Falta el código del navegador.' });
     const min = 'asfalto:ritmo:' + Math.floor(Date.now() / 60000), [n] = await redis([['INCR', min], ['EXPIRE', min, 120]]); if (n > POR_MINUTO) return di(429, { error: 'Hay mucha gente publicando. Prueba dentro de un minuto.' });
     if (req.method === 'DELETE') { const d = new Date(), a = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 15)), b = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 2, 15)), M = new Set([mes(d), mes(a), mes(b)]), L = []; for (const m of M) for (const q in CIUDADES) L.push(['ZREM', base(q, m), yo], ['HDEL', base(q, m) + ':apodos', yo]); await redis(L); return di(200, await tabla(c, yo)) }
