@@ -51,6 +51,7 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/modos.js` | Modos de juego, frases y carácter de los rivales, policía |
 | `js/entrada.js` | Mando, vibración y gráficos automáticos |
 | `js/marcas.js`, `api/marcas.js` | Clasificación de contrarreloj: pantalla y servidor |
+| `js/fotos.js` | Carga de las fotos de materiales y cielos; si fallan, se usan las texturas dibujadas |
 | `js/fantasma.js` | Grabación, compresión y dibujo del fantasma de la contrarreloj |
 | `js/campeonato.js` | Calendario, puntos, reparaciones, jefe final y su pantalla |
 | `js/juego.js` | Rivales, reglas, cámara y marcador |
@@ -76,5 +77,6 @@ Sin base de datos, el juego la oculta y todo lo demás funciona igual. Para acti
 - Tiempo real: [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su servicio gratuito es solo para uso no comercial.
 - Mapas: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
 - Deportivos: a partir de [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), de Khronos Group y Unity Fan, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificado, deformado y repintado.
+- `textures/`: fotos de [Poly Haven](https://polyhaven.com), CC0, reducidas: `asphalt_04`, `concrete_pavement`, `red_bricks_04`, `painted_plaster_wall`, `leafy_grass`, `clay_roof_tiles_02` y los cielos `kloofendal_48d_partly_cloudy_puresky`, `qwantani_late_afternoon_puresky`, `belfast_sunset_puresky`, `qwantani_sunrise_puresky` y `kloofendal_overcast_puresky`.
 - `sounds/derrape.mp3`: [Car tire squeal skid loop](https://opengameart.org/content/car-tire-squeal-skid-loop), de Tom Haigh (audible-edge), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). `sounds/risas.mp3`: [Maniacal Laughter Pack 1](https://opengameart.org/content/maniacal-laughter-pack-1), de AuraVoice, CC0.
 - `vendor/`: three.js r128 (MIT) y Rapier 0.21.0 (Apache 2.0).

@@ -26,7 +26,7 @@ const UP = new T.Color(), HR = new T.Color(), FG = new T.Color(), C1 = new T.Col
 function lookSky(env) { // mezcla el cielo de la hora con las nubes, la niebla y la nieve
   const b = SKYB, n = b.night, o = clamp(CW.o, 0, 1), f = CW.fog, sn = CW.snow, dk = CW.dark * o;
   UP.copy(lin(b.up)).lerp(C1.copy(lin(n ? 0x05070c : 0x59636d)).multiplyScalar(1 - .5 * dk), o * .95); HR.copy(lin(b.hor)).lerp(C1.copy(lin(n ? (b.gore ? 0x1c1416 : 0x141b26) : sn > .4 ? 0xb4bcc4 : 0x949ea5)).multiplyScalar(1 - .45 * dk), o * .92); HR.lerp(C1.copy(lin(n ? 0x20262e : 0xb6bcc0)), f * .8); UP.lerp(HR, f * .9);
-  skyU.up.value.copy(UP); skyU.hor.value.copy(HR); skyU.sunC.value.copy(lin(b.sun)).lerp(C1.copy(lin(n ? 0x303a4a : 0xd4dbe0)), o * .9).multiplyScalar(1 - .35 * dk); skyU.cloud.value = mix(b.cl, 1, max(o, f));
+  skyU.up.value.copy(UP); skyU.hor.value.copy(HR); skyU.sunC.value.copy(lin(b.sun)).lerp(C1.copy(lin(n ? 0x303a4a : 0xd4dbe0)), o * .9).multiplyScalar(1 - .35 * dk); skyU.cloud.value = mix(b.cl, 1, max(o, f)); skyU.ov.value = o; skyU.od.value = (1 - .55 * dk) * (1 + .15 * sn); skyU.fk.value = f * .92;
   sun.color.copy(skyU.sunC.value); sun.intensity = b.I * mix(1, n ? .7 : .34, o) * (1 - .45 * f) * (1 - .35 * dk); hemi.color.copy(HR).lerp(C1.setRGB(1, 1, 1), .35); hemi.groundColor.copy(lin(0x6a5a4a)).lerp(C1.setRGB(.7, .75, .82), sn * .8); hemi.intensity = b.amb * mix(1, n ? 1 : 1.25, o) * (1 - .3 * dk) * (1 + .12 * sn);
   FG.copy(HR); if (scene.fog) { scene.fog.color.copy(FG); scene.fog.near = mix(mix(b.fog[0], min(30, b.fog[0]), o), 6, f); scene.fog.far = mix(mix(b.fog[1], min(330, b.fog[1]), o), n ? 68 : 78, f) }
   beam.intensity = n ? 6 + 7 * CW.wet * (1 - CW.snow) : max(b.lamps ? .9 : 0, o > .5 || f > .4 ? .8 + dk : 0);

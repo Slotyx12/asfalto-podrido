@@ -25,5 +25,5 @@ addEventListener('gamepadconnected', () => { if (!screenId) say('Mando conectado
 let RS = 1, autoN = 0, autoT = 0, autoWait = 4;
 function autoQuality(ms) {
   if (!CFG.auto || S.mode !== 'play' || document.hidden) { autoN = autoT = 0; return } if (autoWait > 0) { autoWait -= ms / 1000; return } if (ms > 260) return; autoN++; autoT += ms; if (autoT < 3000) return; const m = autoT / autoN; autoN = autoT = 0; if (m < 25) return;
-  if (RS > .72) RS = RS > .9 ? .85 : .7; else if (CFG.q > 0) { CFG.q--; RS = 1; save() } else return; autoWait = 3; setQuality();
+  if (aoPass && AO) AO = false; else if (RS > .72) RS = RS > .9 ? .85 : .7; else if (CFG.q > 0) { CFG.q--; RS = 1; save() } else return; autoWait = 3; setQuality();
 }
