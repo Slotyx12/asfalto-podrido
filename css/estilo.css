@@ -105,3 +105,11 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;margin:6p
 @media(pointer:coarse) and (max-height:500px) and (max-width:680px){#hud #right button{right:0;top:122px;width:122px;min-height:40px}}
 .ley .mina i{border-radius:0;background:#1a1119;border:2px solid #ff2a1a;box-sizing:border-box;transform:rotate(45deg)}
 @media(max-height:700px){#hud #right .ley{display:none}}
+.ley .caja i{border-radius:0;background:#6f8a3c;border:2px solid #d8261c;box-sizing:border-box}
+#arma{left:0;bottom:122px;text-align:left;pointer-events:auto;display:block;min-height:0;padding:7px 16px 8px;min-width:150px;font-weight:500}#arma b{display:block;font-size:20px;line-height:1.15}#arma span{display:block;font-size:15px;line-height:1.2}#arma small{font-size:13px;opacity:.7}
+@media(max-width:900px){#arma{bottom:94px;padding:5px 10px}#arma b{font-size:17px}}
+@media(pointer:coarse){#arma{bottom:auto;top:372px;min-width:0}#arma small{display:none}#touch [data-a=arma]{right:14px!important;bottom:178px!important}}
+@media(pointer:coarse) and (max-height:500px){#arma{top:169px;padding:3px 10px}#arma b{font-size:15px}#arma span{font-size:12px}#touch [data-a=arma]{right:152px!important;bottom:12px!important}}
+.ley .ata i{border-radius:0;height:0;width:14px;margin-right:-3px;border-top:3px dashed #7ad03a;background:none}
+#sala label{display:block;margin:8px 0 4px}#sala input{height:44px;width:min(100%,280px);padding:0 12px;border:2px solid var(--soft);background:#fff;color:#1a1119;font:inherit}#sala .junto{display:flex;gap:8px}#sala .junto input{text-transform:uppercase;letter-spacing:.12em;min-width:0}
+#rCod{font-family:"Dela Gothic One",Impact,sans-serif;font-size:44px;letter-spacing:.12em;margin:0 0 8px;line-height:1.1}#rAviso{font-weight:700;margin:0 0 8px}#rAviso:empty{display:none}#rRes{margin-top:14px}#sala .nota{margin-top:18px}

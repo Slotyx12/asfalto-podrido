@@ -54,7 +54,7 @@ function record() { // guarda las posiciones de cada paso; con esto se reproduce
   if (!CFG.replay) return; const P = []; for (let i = 0; i < NZ; i++) { const z = zs[i]; if (!z || z.gone || abs(z.x - me.x) > 34 || abs(z.z - me.z) > 34) continue; if (GM) { P.push([i, packOne(i)]); continue } const a = new Float32Array(PM.length * 16); PM.forEach((m, k) => a.set(m.src.subarray(i * 16, i * 16 + 16), k * 16)); P.push([i, a]) }
   tape.push({ n: ++recN, C: cars.map(c => [...grab(c.mesh), c.mesh.userData.wh.map(w => [w.o.position.y, w.o.rotation.y, w.m.rotation.x])]), B: debris.map(d => grab(d.m)), P }); if (tape.length > REC) tape.shift();
 }
-function wantReplay(kind, c) { if (!CFG.replay || S.rep || S.game === 'crono' || S.el - (S.repT ?? -99) < 25) return; S.rep = { kind, c, at: recN + 1, t: REP_POST } }
+function wantReplay(kind, c) { if (!CFG.replay || RED || S.rep || S.game === 'crono' || S.el - (S.repT ?? -99) < 25) return; S.rep = { kind, c, at: recN + 1, t: REP_POST } }
 function startReplay() {
   const r = S.rep; S.rep = null; const i0 = tape.findIndex(f => f.n >= r.at - REP_PRE); if (i0 < 0 || tape.length - i0 < 30 || r.c !== me && !cars.includes(r.c)) return; S.repT = S.el; const F = tape.slice(i0); rep = { ...r, F, f: 0, ev: clamp(r.at - F[0].n, 1, F.length - 2), a: 0, done: false, real: 0 }; S.mode = 'replay'; soft.clear(); glow.clear(); if (eng) eng.g.gain.value = 0;
   if (r.kind === 'coche') { // antes del golpe el coche se ve entero

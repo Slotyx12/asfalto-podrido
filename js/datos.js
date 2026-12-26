@@ -58,7 +58,7 @@ const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'barcelona', open:
 function oldOpen(p) { const L = ['castellbisbal'], n = (c, m) => m.filter(([k, v]) => ((p[c] || {})[k] || 0) >= v).length; if (n('castellbisbal', [['cars', 3], ['kills', 40], ['wins', 1]]) < NEED) return L; L.push('granollers'); if (n('granollers', [['cars', 6], ['kills', 90], ['combo', 5]]) < NEED) return L; L.push('lleida'); if (n('lleida', [['cars', 10], ['kills', 150], ['hard', 1]]) >= NEED) L.push('barcelona'); return L }
 try { const s = JSON.parse(localStorage.getItem('asfalto-podrido') || '{}'); Object.assign(SAVE, s); if (Object.keys(s).length && !Array.isArray(s.open)) SAVE.open = oldOpen(s.prog || {}); SAVE.cfg = { ...CFG_DEF, ...s.cfg } } catch (e) { }
 const CFG = SAVE.cfg;
-let EV = null; const CUR = () => EV || SAVE; // en el campeonato manda la prueba; en lo demás, lo elegido en el menú
+let EV = null, RED = null; const CUR = () => RED || EV || SAVE; // en el campeonato manda la prueba; en lo demás, lo elegido en el menú
 const save = () => { try { localStorage.setItem('asfalto-podrido', JSON.stringify(SAVE)) } catch (e) { } };
 const prog = id => SAVE.prog[id] || (SAVE.prog[id] = { cars: 0, kills: 0, wins: 0, combo: 0, hard: 0, night: 0 });
 const missionDone = (c, m) => (prog(c.id)[m.k] || 0) >= m.n;
@@ -70,7 +70,7 @@ const unlocked = i => i === 0 || SAVE.open.includes(CITIES[i].id) || (unlocked(i
   if (!DIFFS[SAVE.diff]) SAVE.diff = 1; if (!MODES.some(m => m.id === SAVE.game)) SAVE.game = 'carrera'; if (!CARS[SAVE.car] || !SAVE.own.includes(SAVE.car)) SAVE.car = 0; if (SAVE.champ && !(Array.isArray(SAVE.champ.cal) && CARS[SAVE.champ.car] && DIFFS[SAVE.champ.diff])) SAVE.champ = null;
 }
 
-const upsOf = i => ({ motor: 0, ruedas: 0, cond: 0, blind: 0, armas: 0, nitro: 0, ...SAVE.up[i] });
+const upsOf = i => ({ motor: 0, ruedas: 0, cond: 0, blind: 0, armas: 0, nitro: 0, ...(RED ? {} : SAVE.up[i]) }); // en línea corren todos sin mejoras
 // características del coche con sus mejoras aplicadas
 function specOf(i) { const c = CARS[i], u = upsOf(i); return { ...c, up: u, top: c.top * (1 + .05 * u.motor), eng: c.eng * (1 + .1 * u.motor), grip: c.grip * (1 + .09 * u.ruedas), brk: 1 + .12 * u.ruedas, resp: 1 + .18 * u.cond, stab: 1 - .2 * u.cond, arm: c.arm * (1 - .15 * u.blind), atk: (c.atk || 1) * (1 + .25 * u.armas), reach: u.armas > 2 ? .4 : 0, nitro: u.nitro } }
 const bank = p => { SAVE.money = floor((SAVE.money || 0) + max(0, p)); save() };

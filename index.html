@@ -21,6 +21,7 @@
   <div id="fps" hidden></div>
   <div id="msg" role="status"></div>
   <div id="frase"></div>
+  <button class="plate" id="arma" title="Cambiar de arma"><b id="armaN"></b><span id="armaO"></span><small>E usar, Q cambiar</small></button>
   <div class="plate" id="pilot"><svg id="face" viewBox="0 0 100 100" aria-hidden="true">
       <path d="M8 100Q12 78 34 76H66Q88 78 92 100Z" fill="#231a24"/><path d="M38 66H62V84Q50 92 38 84Z" fill="#b9774f"/>
       <path d="M26 38Q26 14 50 14T74 38V54Q72 78 50 80 28 78 26 54Z" fill="#dc9a6c"/><path d="M50 14Q74 14 74 38V54Q72 78 50 80Z" fill="#c4825a"/>
@@ -35,7 +36,7 @@
   <div id="touch">
     <button data-k="left" style="left:14px;bottom:22px">Izq.</button><button data-k="right" style="left:92px;bottom:22px">Der.</button>
     <button data-k="up" style="right:14px;bottom:100px">Gas</button><button data-k="down" style="right:14px;bottom:22px">Freno</button><button data-k="hand" style="right:92px;bottom:22px">Derrape</button>
-    <button data-a="repair" style="right:92px;bottom:100px">Reparar</button><button data-a="recover" style="left:14px;bottom:100px">Sacar</button><button data-a="nitro" style="left:92px;bottom:100px">Nitro</button>
+    <button data-a="repair" style="right:92px;bottom:100px">Reparar</button><button data-a="recover" style="left:14px;bottom:100px">Sacar</button><button data-a="arma" style="right:170px;bottom:22px">Arma</button><button data-a="nitro" style="left:92px;bottom:100px">Nitro</button>
   </div>
 </div>
 
@@ -44,7 +45,7 @@
 <main id="menu">
   <section id="inicio" class="lado">
     <header><h1>Asfalto podrido</h1><p>Carreras sin reglas por calles de verdad.</p></header>
-    <nav><button data-go="carrera" class="big">Jugar</button><button data-go="campeonato" id="bChamp">Campeonato</button><button data-go="tienda">Tienda</button><button data-go="config">Configuración</button><button data-go="controles">Controles</button><button data-go="creditos">Créditos</button></nav>
+    <nav><button data-go="carrera" class="big">Jugar</button><button data-go="campeonato" id="bChamp">Campeonato</button><button data-go="sala">Jugar en línea</button><button data-go="tienda">Tienda</button><button data-go="config">Configuración</button><button data-go="controles">Controles</button><button data-go="creditos">Créditos</button></nav>
   </section>
 
   <section id="carrera" class="hoja" hidden>
@@ -63,6 +64,19 @@
       <div id="chLive"><h3 id="chTit"></h3><p id="chTxt"></p><h3 id="chCoche"></h3><div class="bar"><i id="chHp"></i></div><button id="chRep"></button><h3>Neumáticos</h3><div id="chNeum" class="varias"></div><p id="chNeumTxt" role="status"></p><button data-go="tienda" id="chShop"></button></div>
     </div><div id="chTabla"><h3>Clasificación</h3><ol id="chClas" class="tabla"></ol><h3>Pruebas</h3><ol id="chCal" class="tabla"></ol><button id="chQuit" class="flojo"></button></div></div>
     <div class="pie"><p id="chPie"></p><button id="chGo" class="big"></button></div>
+  </section>
+
+  <section id="sala" class="hoja" hidden>
+    <div class="cab"><h2>Jugar en línea</h2><button id="rSalir">Salir</button></div>
+    <p id="rAviso" role="status"></p>
+    <div id="rFuera"><p>Carreras de 2 a 4 personas, cada una en su dispositivo. Una crea la sala y pasa el código a las demás. Todos corren con el coche de serie, sin mejoras.</p>
+      <label for="apodoR">Tu apodo</label><input id="apodoR" maxlength="12" autocomplete="off" spellcheck="false">
+      <div class="dos"><div><h3>Crear una sala</h3><p>Tú eliges ciudad, hora y clima.</p><button id="rCrear" class="big">Crear sala</button></div>
+      <form id="rForm"><h3>Entrar en una sala</h3><label for="rCodigo">Código de cinco letras o números</label><div class="junto"><input id="rCodigo" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Entrar</button></div></form></div>
+      <p class="nota">Los navegadores se conectan directamente entre sí, así que quienes estén en la sala podrían averiguar tu dirección de internet (IP). Juega solo con gente de confianza.</p></div>
+    <div id="rDentro" hidden><div class="dos"><div><h3>Código de la sala</h3><p id="rCod"></p><button id="rCopia">Copiar enlace</button><div id="rRes" hidden><h3>Última carrera</h3><ol id="rResL" class="tabla"></ol><p id="rPremio"></p></div><h3>Jugadores</h3><ul id="rJug" class="tabla"></ul></div>
+      <div><h3>Carrera</h3><p id="rVer"></p><div id="rOpc"><div id="rCiu" class="varias"></div><h3>Hora</h3><div id="rHora" class="varias"></div><h3>Clima</h3><div id="rClima" class="varias"></div></div><h3>Tu coche</h3><div id="rCars" class="fichas"></div></div></div>
+      <div class="pie"><p id="rPie" role="status"></p><button id="rGo" class="big">Empezar</button></div></div>
   </section>
 
   <section id="tienda" class="lado" hidden>
@@ -91,11 +105,11 @@
 
   <section id="controles" class="hoja corta" hidden>
     <div class="cab"><h2>Controles</h2><button data-back>Volver</button></div>
-    <dl><dt>Flechas o WASD</dt><dd>Acelerar, frenar y girar</dd><dt>Espacio</dt><dd>Derrapar: púlsalo girando y mantén el giro. Cuanto más aguantes cruzado, más turbo al enderezar. Atropellar de lado da bonus</dd><dt>Mayúsculas o N</dt><dd>Nitro, si lo has comprado</dd><dt>R</dt><dd>Reparar, por 600 puntos</dd><dt>F</dt><dd>Volver al circuito si te atascas</dd><dt>C</dt><dd>Cambiar de cámara</dd><dt>P o Esc</dt><dd>Pausa</dd><dt>M</dt><dd>Silenciar</dd></dl>
-    <h3>Con mando</h3><dl><dt>Gatillos</dt><dd>Acelerar y frenar</dd><dt>Joystick izquierdo o cruceta</dt><dd>Girar</dd><dt>A o RB</dt><dd>Derrapar</dd><dt>B</dt><dd>Nitro</dd><dt>X</dt><dd>Reparar</dd><dt>Y</dt><dd>Cambiar de cámara</dd><dt>LB</dt><dd>Volver al circuito</dd><dt>Start</dt><dd>Pausa</dd></dl>
+    <dl><dt>Flechas o WASD</dt><dd>Acelerar, frenar y girar</dd><dt>Espacio</dt><dd>Derrapar: púlsalo girando y mantén el giro. Cuanto más aguantes cruzado, más turbo al enderezar. Atropellar de lado da bonus</dd><dt>Mayúsculas o N</dt><dd>Nitro, si lo has comprado</dd><dt>E o Intro</dt><dd>Usar el arma: minas, aceite y clavos caen detrás, el cañón de impulso dispara hacia delante</dd><dt>Q</dt><dd>Cambiar de arma</dd><dt>R</dt><dd>Reparar la chapa, las ruedas y el motor, por 600 puntos</dd><dt>F</dt><dd>Volver al circuito si te atascas</dd><dt>C</dt><dd>Cambiar de cámara</dd><dt>P o Esc</dt><dd>Pausa</dd><dt>M</dt><dd>Silenciar</dd></dl>
+    <h3>Con mando</h3><dl><dt>Gatillos</dt><dd>Acelerar y frenar</dd><dt>Joystick izquierdo o cruceta</dt><dd>Girar</dd><dt>A o RB</dt><dd>Derrapar</dd><dt>B</dt><dd>Nitro</dd><dt>X</dt><dd>Reparar</dd><dt>Y</dt><dd>Cambiar de cámara</dd><dt>Cruceta arriba o abajo</dt><dd>Usar o cambiar el arma</dd><dt>LB</dt><dd>Volver al circuito</dd><dt>Start</dt><dd>Pausa</dd></dl>
     <h3>Cómo se gana una carrera</h3>
     <p>Hay tres formas de ganar: cruzar la meta en primer lugar tras 3 vueltas, dejar fuera de combate a los cinco rivales o no dejar a nadie en pie. Si te pones justo detrás de otro coche, coges rebufo y corres más.</p>
-    <h3>Objetos en el mapa</h3><ul class="ley"></ul><p>En Difícil y Nightmare hay minas en la calzada, menos en la contrarreloj. Pitan cuando te acercas y se marcan con una luz roja. También revientan a los rivales, y puedes saltarlas con el Muelle.</p>
+    <h3>Objetos en el mapa</h3><ul class="ley"></ul><p>En Difícil y Nightmare hay minas en la calzada, menos en la contrarreloj. Pitan cuando te acercas y se marcan con una luz roja. También revientan a los rivales, y puedes saltarlas con el Muelle.</p><h3>Por el camino</h3><p>Las líneas verdes del mapa son atajos: rompe las vallas y salta por la rampa. Durante la carrera puede aparecer un camión cisterna que deja fuego y explota si le pegas fuerte, una calle cortada que hay que saltar por la rampa o un rival con recompensa.</p><p>Los golpes estropean las ruedas y el motor: el coche se va de lado y corre menos hasta que lo reparas.</p>
   </section>
 
   <section id="creditos" class="hoja corta" hidden>
@@ -128,11 +142,15 @@
 <script src="vendor/three-r128.min.js"></script>
 <script src="vendor/three-post-r128.js"></script>
 <script src="js/datos.js"></script>
+<script src="js/ruido.js"></script>
+<script src="js/normales.js"></script>
 <script src="js/graficos.js"></script>
 <script src="js/fotos.js"></script>
 <script src="js/clima.js"></script>
 <script src="js/mundo.js"></script>
 <script src="js/calle.js"></script>
+<script src="js/barrio.js"></script>
+<script src="js/atajos.js"></script>
 <script src="js/coches.js"></script>
 <script src="js/coches3d.js"></script>
 <script src="js/modelos.js"></script>
@@ -140,12 +158,20 @@
 <script src="js/audio.js"></script>
 <script src="js/fisica.js"></script>
 <script src="js/efectos.js"></script>
+<script src="js/reflejos.js"></script>
+<script src="js/impacto.js"></script>
 <script src="js/modos.js"></script>
 <script src="js/entrada.js"></script>
 <script src="js/marcas.js"></script>
 <script src="js/fantasma.js"></script>
 <script src="js/campeonato.js"></script>
 <script src="js/minas.js"></script>
+<script src="js/averias.js"></script>
+<script src="js/armas.js"></script>
+<script src="js/rivales.js"></script>
+<script src="js/trafico.js"></script>
+<script src="js/eventos.js"></script>
+<script src="js/red.js"></script>
 <script src="js/juego.js"></script>
 <script src="js/menu.js"></script>
 </body></html>

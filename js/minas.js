@@ -35,7 +35,7 @@ function minasStep(dt) {
 }
 function estalla(m, i, c) {
   m.off = MINA.vuelve; minaAt(m, i); const { x, z } = m, d = hypot(x - me.x, z - me.z), r = rnd(-1, 1);
-  fire(x, .6, z, 26, { v: 7, up: 10, s: 3.2 }); sparks(x, .5, z, 30, 0, 0, 12); smoke(x, .8, z, 14, COL.dark, { v: 3.5, up: 6, s: 2.6, life: 2, a: .7 }); smoke(x, .3, z, 8, COL.dust, { v: 6, up: 1.5, s: 1.6, a: .4 });
+  explosion(x, .6, z, 1);
   hit(1, 800, clamp(1.15 - d / 90, .1, 1)); hit(.35, 2800, clamp(.5 - d / 120, .05, .5)); shake = max(shake, clamp(1 - d / 40, 0, 1)); if (c.me) { flash = max(flash, .3); buzz(260, 1) }
   if (!c.dead) { c.vx *= .72; c.vz *= .72; c.vy += 5.5 / Math.sqrt(c.d.mass); c.w += r * 2.2; c.dr = 0 } // el salto pesa menos en los coches pesados
   zs.forEach((q, k) => { if (S.mode === 'play' && q.st === 0 && hypot(q.x - x, q.z - z) < MINA.radio) killZ(q, k, c) });
