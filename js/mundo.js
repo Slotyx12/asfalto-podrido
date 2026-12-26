@@ -74,7 +74,7 @@ function buildWorld(d, city, skyId) {
     (tile ? rf : top).poly([r], h + (tile ? pr : .1), 4, tile ? white : lin(0x9a6a52).lerp(lin(0x8a8580), sr()));
     if (lv > 1 && area2(r) > 60) { let cx = 0, cz = 0; for (let i = 0; i < r.length; i += 2) { cx += r[i]; cz += r[i + 1] } cx /= r.length / 2; cz /= r.length / 2; if (isSolid(cx, cz)) { const a = sr() * 6; if (tile) clut.push([box(.9, 1.9, .9), M4(cx, h + 1, cz, a), 0x9c6a50]); else clut.push([box(3, 2.7, 2.6), M4(cx, h + 1.4, cz, a), 0xc9bca6], [cyl(.7, .7, 1.6, 10), M4(cx + 2.4, h + 1, cz + .5), 0x9aa0a4]); clut.push([box(.06, 3.2, .06), M4(cx + 1, h + 2, cz - 1), 0x55555a], [box(1.4, .05, .05), M4(cx + 1, h + 3.4, cz - 1, a), 0x55555a], [box(1, .05, .05), M4(cx + 1, h + 3, cz - 1, a), 0x55555a]) } } }
   fq.forEach((x, i) => { F[i].emissiveIntensity = dark * (SKY.night ? .32 : i > 3 && i !== 6 && i !== 7 ? .7 : .9); x.mesh(F[i], G, true) }); rf.mesh(M.roof, G, true); top.mesh(M.plain, G, true);
-  Z.build(G);
+  Z.build(G); cieloCiudad(d);
   // monumentos
   for (const m of d.marks) { const P = [], c = cos(m.a), s = sin(m.a); LAND[m.k](P, m); const o = new T.Mesh(merge(P), piedra()); o.position.set(m.x, .1, m.z); o.rotation.y = m.a; o.castShadow = o.receiveShadow = true; G.add(o); if (m.k === 'la porxada') { for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) { const a = (j - 1) * 8, b = (i - 2) * 27 / 4, x = m.x + a * c + b * s, z = m.z - a * s + b * c; seg(x - .4, z, x + .4, z); oc[floor(z + H) * N + floor(x + H)] = 5 } } else for (const p of m.p) { segs(p); fillPoly(oc, N, H, [p], 4) } }
   // límites: valla y ciudad lejana

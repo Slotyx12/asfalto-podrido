@@ -51,7 +51,7 @@ void main(){vec2 q=u-.5;float r=dot(q,q);vec3 c=texture2D(tDiffuse,u).rgb;if(spe
 if(glare>.01){vec2 e=(u-sunP)*vec2(asp,1.);float gd=dot(e,e);c+=vec3(1.,.74,.42)*glare*(exp(-gd*70.)*.5+exp(-gd*14.)*.09)*smoothstep(sunP.y-.2,sunP.y-.04,u.y);}
 c=aces(c*ex*.66);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,mix(1.12,.9,night));c=mix(c,c*c*(3.-2.*c),.35);
 c*=1.-r*mix(.55,1.1,night);c=mix(c,vec3(.45,0.,0.)*(l+.25),hurt*smoothstep(.08,.45,r));c+=(fract(sin(dot(u*913.+t,vec2(12.9,78.2)))*43758.5)-.5)*mix(.018,.045,night);gl_FragColor=vec4(c,1.);}` };
-// sombras de contacto: con la profundidad de la imagen oscurece rincones, bajos y pies de fachada. Se calcula a media resolución; con calidad automática es lo primero que se apaga
+// oclusión de pantalla: con la profundidad de la imagen oscurece rincones, bajos y pies de fachada, a dos escalas (medio metro y dos metros y medio), y solo en la parte de luz ambiente, que viene en el alfa. Se calcula a media resolución; con calidad automática es lo primero que se apaga
 let AO = !matchMedia('(pointer:coarse)').matches; // en móvil, solo con calidad alta
 class Contact extends T.Pass {
   constructor(N) {
@@ -61,20 +61,21 @@ class Contact extends T.Pass {
 vec3 V(vec2 p){float z=Z(p);return vec3((p*2.-1.)*f*z,-z);}
 void main(){vec3 P=V(u);float z=-P.z;if(z>90.){gl_FragColor=vec4(1.);return;}
 vec3 l=P-V(u-vec2(px.x,0.)),r=V(u+vec2(px.x,0.))-P,d=P-V(u-vec2(0.,px.y)),t=V(u+vec2(0.,px.y))-P;vec3 n=normalize(cross(abs(l.z)<abs(r.z)?l:r,abs(d.z)<abs(t.z)?d:t));
-float R=1.9,s=min(R/(z*f.y*2.),.22),a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831,o=0.;
-for(int i=0;i<${N};i++){float k=(float(i)+.5)/${N}.,g=a+float(i)*2.39996;vec2 q=u+vec2(cos(g)*f.y/f.x,sin(g))*s*k;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)continue;vec3 v=V(q)-P;float m=dot(v,v);o+=max(0.,dot(v,n)-.02-z*.0025)/(m+.05)*max(0.,1.-m/(R*R));}
+float rf=mix(.55,2.5,smoothstep(8.,30.,z)),j=mod(floor(gl_FragCoord.x)*4.+mod(floor(gl_FragCoord.y),4.)*5.,16.)/16.,a=j*6.2831,o=0.;
+for(int i=0;i<${N};i++){bool fi=i-(i/2)*2==0;float R=fi?rf:2.5,s=min(R/(z*f.y*2.),.22),k=(float(i)+fract(j*9.888+.3))/${N}.,g=a+float(i)*2.39996;vec2 q=u+vec2(cos(g)*f.y/f.x,sin(g))*s*k;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)continue;vec3 v=V(q)-P;float m=dot(v,v);o+=R*.5*max(0.,dot(v,n)-.01*R-z*.0025)/(m+.02*R)*max(0.,1.-m/(R*R));}
 gl_FragColor=vec4(vec3(mix(pow(clamp(1.-o*5./${N}.,.08,1.),1.35),1.,smoothstep(45.,90.,z))),1.);}` });
-    this.bl = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { dep: { value: null }, src: { value: null }, dir: { value: new T.Vector2() } }, vertexShader: vs, fragmentShader: `varying vec2 u;uniform sampler2D src;uniform vec2 dir;${dep}
-void main(){float z=Z(u),s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 q=u+dir*float(i);float k=exp(-float(i*i)*.12)*max(0.,1.-abs(Z(q)-z)/(.25+z*.02));s+=texture2D(src,q).r*k;w+=k;}gl_FragColor=vec4(vec3(s/max(w,1e-4)),1.);}` });
-    this.mul = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, uniforms: { src: { value: null }, k: { value: 1 } }, vertexShader: vs, fragmentShader: 'varying vec2 u;uniform sampler2D src;uniform float k;void main(){float a=mix(1.,texture2D(src,u).r,k);gl_FragColor=vec4(a,a,a,1.);}' }); this.q = new T.FullScreenQuad(null);
+    this.bl = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { dep: { value: null }, src: { value: null }, col: { value: null }, k: { value: 0 }, dir: { value: new T.Vector2() } }, vertexShader: vs, fragmentShader: `varying vec2 u;uniform sampler2D src,col;uniform vec2 dir;uniform float k;${dep}
+void main(){float z=Z(u),s=0.,w=0.;for(int i=-2;i<=2;i++){vec2 q=u+dir*float(i);float e=(i==2||i==-2?.5:1.)*max(0.,1.-abs(Z(q)-z)/(.25+z*.02));s+=texture2D(src,q).r*e;w+=e;}s/=max(w,1e-4);
+if(k>0.)s=mix(1.,s,k*mix(clamp(texture2D(col,u).a,0.,1.),1.,1.-smoothstep(.35,.75,s)));gl_FragColor=vec4(vec3(s),1.);}` });
+    this.mul = new T.ShaderMaterial({ depthTest: false, depthWrite: false, transparent: true, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.ZeroFactor, blendDst: T.SrcColorFactor, uniforms: { src: { value: null } }, vertexShader: vs, fragmentShader: 'varying vec2 u;uniform sampler2D src;void main(){gl_FragColor=vec4(texture2D(src,u).rrr,1.);}' }); this.q = new T.FullScreenQuad(null);
   }
   setSize(w, h) { w = max(1, w >> 1); h = max(1, h >> 1); this.a.setSize(w, h); this.b.setSize(w, h); this.w = w; this.h = h }
   dispose() { this.a.dispose(); this.b.dispose() }
   go(r, m, to) { this.q.material = m; r.setRenderTarget(to); this.q.render(r) }
   render(r, wb, rb) {
     const D = rb.depthTexture, t = Math.tan(cam.fov * PI / 360), ac = r.autoClear; r.autoClear = false; this.ao.uniforms.dep.value = this.bl.uniforms.dep.value = D; this.ao.uniforms.px.value.set(1 / this.w, 1 / this.h); this.ao.uniforms.f.value.set(t * cam.aspect, t); this.go(r, this.ao, this.a);
-    const B = this.bl.uniforms; B.src.value = this.a.texture; B.dir.value.set(1 / this.w, 0); this.go(r, this.bl, this.b); B.src.value = this.b.texture; B.dir.value.set(0, 1 / this.h); this.go(r, this.bl, this.a);
-    this.mul.uniforms.src.value = this.a.texture; this.mul.uniforms.k.value = 1 - .65 * CW.fog; this.go(r, this.mul, rb); r.autoClear = ac
+    const B = this.bl.uniforms; B.src.value = this.a.texture; B.k.value = 0; B.col.value = rb.texture; B.dir.value.set(1 / this.w, 0); this.go(r, this.bl, this.b); B.src.value = this.b.texture; B.k.value = 1 - .3 * CW.fog; /* segunda vuelta: pesa el resultado con la parte de luz ambiente */ B.dir.value.set(0, 1 / this.h); this.go(r, this.bl, this.a);
+    this.mul.uniforms.src.value = this.a.texture; this.go(r, this.mul, rb); r.autoClear = ac
   }
 }
 function setQuality() {
@@ -95,7 +96,7 @@ function fit() {
   if (comp) { comp.setPixelRatio(p); comp.setSize(w, h); fxaa.material.uniforms.resolution.value.set(1 / (w * p), 1 / (h * p)) } const s = $('sangre'); s.width = w / 2; s.height = h / 2;
 }
 addEventListener('resize', fit);
-const render = () => { verCalle(); reflejos(); comp ? comp.render() : ren.render(scene, cam) };
+const render = () => { verCalle(); ruU.ocA.value = 0; reflejos(); ruU.ocA.value = aoPass ? 1 : 0; comp ? comp.render() : ren.render(scene, cam) };
 
 /* ---- geometría ---- */
 const M4 = (x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(s, s, s));
@@ -165,7 +166,7 @@ function facade(st) {
     else if (st === 7) { const ar = (q, x0, y0, w, h, c, bm) => { x.fillStyle = c; x.beginPath(); x.moveTo(x0, y0 + h); x.lineTo(x0, y0 + w / 2); x.arc(x0 + w / 2, y0 + w / 2, w / 2, PI, 0); x.lineTo(x0 + w, y0 + h); x.fill(); b.fillStyle = `rgb(${bm},${bm},${bm})`; b.beginPath(); b.moveTo(x0, y0 + h); b.lineTo(x0, y0 + w / 2); b.arc(x0 + w / 2, y0 + w / 2, w / 2, PI, 0); b.lineTo(x0 + w, y0 + h); b.fill() }; ar(0, X + 66, Y + 24, 124, 190, '#e6d8ba', 200); glass(X + 80, Y + 40, 96, 170, lit); for (const s of [0, 1]) { x.fillStyle = '#e6d8ba'; b.fillStyle = 'rgb(200,200,200)'; for (const u of [x, b]) { u.beginPath(); u.moveTo(X + (s ? 176 : 80), Y + 40); u.lineTo(X + (s ? 176 : 80), Y + 88); u.arc(X + 128, Y + 88, 48, s ? 0 : PI, s ? -PI / 2 : PI * 1.5, !!s); u.closePath(); u.fill() } } e.fillStyle = '#000'; e.fillRect(X + 78, Y + 38, 14, 22); e.fillRect(X + 164, Y + 38, 14, 22); R(X + 125, Y + 40, 6, 170, '#4a6a5a', 74); R(X + 80, Y + 86, 96, 5, '#4a6a5a', 74); R(X + 58, Y + 212, 140, 14, '#cbb990', 235); for (let q = 0; q < 4; q++) R(X + (q % 2 ? 0 : 6), Y + q * 64, 30, 60, '#dccfae', 170) }
     else if (st === 2) { R(X + 72, Y + 52, 112, 160, '#fbf5e8', 190); glass(X + 82, Y + 62, 92, 146, lit); R(X + 125, Y + 62, 6, 146, '#7b5a3c', 74); R(X + 82, Y + 130, 92, 5, '#7b5a3c', 74); const g = k < .5 ? '#7b4a2c' : '#4c6a58'; for (const q of [26, 184]) { R(X + q, Y + 56, 46, 156, g, 215, 180); for (let s = 0; s < 14; s++) R(X + q + 6, Y + 64 + s * 10.4, 34, 3, '#00000050', 130) } R(X + 64, Y + 210, 128, 11, '#c9bda6', 230) }
     else { R(X, Y + 244, 256, 12, '#cdbf9f', 225); R(X + 58, Y + 22, 140, 222, '#ddd0b2', 205); R(X + 50, Y + 12, 156, 20, '#c9b98f', 240); glass(X + 76, Y + 44, 104, 198, lit); R(X + 125, Y + 44, 6, 198, '#5a4633', 74); R(X + 76, Y + 96, 104, 5, '#5a4633', 74); for (let q = 0; q < 4; q++) { x.strokeStyle = 'rgba(150,120,80,.4)'; x.lineWidth = 3; x.beginPath(); x.arc(X + 28, Y + 50 + q * 52, 15, 0, 5); x.stroke(); x.beginPath(); x.arc(X + 228, Y + 50 + q * 52, 15, 2, 7); x.stroke() } R(X + 38, Y + 236, 180, 14, '#b8a684', 240); x.strokeStyle = '#1e1b1a'; x.lineWidth = 3; for (let q = 0; q < 12; q++) { x.beginPath(); x.moveTo(X + 44 + q * 15, Y + 236); x.quadraticCurveTo(X + 34 + q * 15, Y + 200, X + 44 + q * 15, Y + 162); x.stroke() } x.fillStyle = '#1e1b1a'; x.fillRect(X + 38, Y + 158, 180, 6) } }
-  return { map: tex(c), roughnessMap: tex(rc, false), bumpMap: ren.capabilities.isWebGL2 ? normalDe(bc, 1.5 * K, st === 4 ? 3 * K : 1.5 * K) : tex(bc, false), emissiveMap: tex(ec) };
+  huecosFachada(rc, bc); return { map: tex(c), roughnessMap: tex(rc, false), bumpMap: ren.capabilities.isWebGL2 ? normalDe(bc, 1.5 * K, st === 4 ? 3 * K : 1.5 * K) : tex(bc, false), emissiveMap: tex(ec) };
 }
 let FAC = null; // se crean una sola vez
 function facades() { if (FAC) return FAC; seed = 4242; FAC = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(s => relieve(new T.MeshStandardMaterial({ ...facade(s), vertexColors: true, bumpScale: .06, roughness: 1, metalness: 0, emissive: 0xffffff, emissiveIntensity: 0 }), s === 4 || s === 5 || s > 7 ? 1 / 4.2 : 1 / 14)); return FAC }

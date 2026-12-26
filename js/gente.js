@@ -13,7 +13,7 @@ const PG = (() => {
   return [head, hair, torso, arm, arm, leg, leg, dressG, mane, pram] })();
 // desplazamiento de cada pieza: cabeza, pelo, tronco, brazos y piernas
 const PO = [[0, 1.5, 0], [0, 1.5, 0], [0, .92, 0], [-.235, 1.38, 0], [.235, 1.38, 0], [-.095, .9, 0], [.095, .9, 0], [0, .92, 0], [0, 1.5, 0], [0, .5, .86]], isMom = i => i % 8 === 3;
-const pMat = new T.MeshStandardMaterial({ vertexColors: true, roughness: .75 }), PM = PG.map((g, i) => inst(g, i === 3 || i === 5 ? pMat : pMat, NZ, true));
+const pMat = ruidoso(new T.MeshStandardMaterial({ vertexColors: true, roughness: .75 }), 'objeto', OC.objeto), PM = PG.map((g, i) => inst(g, i === 3 || i === 5 ? pMat : pMat, NZ, true));
 const SKIN = [0xe0ac88, 0xc68a62, 0x8d5a3c, 0xf0c8a8, 0x6a412c].map(lin), ZSK = [0x7d9a56, 0x93a56c, 0x6b8a5e, 0xa3a878].map(lin), SHIRT = [0xb03a34, 0xe8e2d4, 0x2f5f78, 0x8a4a86, 0xd8923a, 0x4a5a8a, 0x3f6a4a, 0x26262c, 0xc9b06a].map(lin), PANT = [0x2a3348, 0x3a3634, 0x5a5044, 0x20202a, 0x6a6a72].map(lin), HAIR = [0x20140e, 0x4a2c18, 0x8a6030, 0x9a9894, 0x101012].map(lin);
 const GOWN = [0xd86a8a, 0x5a9ac0, 0xe0b040, 0x9a6ac0, 0xe8e2d4].map(lin), PRAM = [0x2f5f8a, 0x8a2f4a, 0x2f7a5a, 0x33343c].map(lin);
 let zs = [];

@@ -16,10 +16,12 @@ ruU.ruM.value = (() => {
   const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t })();
 
 // ruT tiempo · ruQ calidad · ruN fuerza de las sombras de nube · ruB bancos de niebla · ruH suelo mojado · ruL lluvia · ruS nieve · ruV lo que han avanzado las nubes
-const RU_G = 'uniform sampler2D ruM,ruR,ruK;uniform float ruT,ruQ,ruN,ruB,ruH,ruL,ruS;uniform vec2 ruV;varying vec3 ruP;\n';
+const RU_G = 'uniform sampler2D ruM,ruR,ruK;uniform float ruT,ruQ,ruN,ruB,ruH,ruL,ruS;uniform vec2 ruV;varying vec3 ruP;\nuniform sampler2D ocM;uniform vec3 ocK;uniform float ocA;float ocI=-1.,ocQ=1.;float ocV(vec3 p){vec2 u=p.xz*ocK.x+.5;if(min(u.x,u.y)<0.||max(u.x,u.y)>1.)return 1.;vec2 a=texture2D(ocM,u).rg;return mix(1.,mix(a.r,1.,clamp(p.y/(a.g*51.+.5),0.,1.)),ocK.y);}\n';
+// deja en el alfa de la imagen qué parte del color es luz ambiente: es lo único que oscurece la oclusión de pantalla
+const RU_FIN = '\n#ifdef USE_FOG\nif(ocA>.5&&ocI>=0.)gl_FragColor.a=clamp(ocI*(1.-fogFactor)/max(dot(gl_FragColor.rgb,vec3(.3,.6,.1)),1e-4),0.,1.);\n#endif';
 const RU_SOL = '\nif(ruN>.01){float ruS=1.-ruN*smoothstep(.46,.72,texture2D(ruM,ruP.xz*.0047+ruV).r);reflectedLight.directDiffuse*=ruS;reflectedLight.directSpecular*=ruS;}'; // sombras de nube que cruzan la ciudad
 const RU_LUZ = ['#include <lights_fragment_end>', '#include <lights_fragment_end>' + RU_SOL];
-const RU_NIE = ['#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'if(ruB>.01)fogFactor=clamp(fogFactor*(1.+ruB*(texture2D(ruM,ruP.xz*.0083+ruV*4.+ruP.y*.006).r-.5)*.62),0.,1.);\ngl_FragColor.rgb = mix(')]; // bancos de niebla
+const RU_NIE = ['#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'if(ruB>.01)fogFactor=clamp(fogFactor*(1.+ruB*(texture2D(ruM,ruP.xz*.0083+ruV*4.+ruP.y*.006).r-.5)*.62),0.,1.);\ngl_FragColor.rgb = mix(') + RU_FIN]; // bancos de niebla
 const RU_ONDA = k => ['#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec2 w=ruP.xz;vec2 o=texture2D(ruM,w*.21+ruT*vec2(.021,.013)).ra+texture2D(ruM,w*.33-ruT*vec2(.017,.024)).ar-1.;vec2 g=texture2D(ruM,w*.37+vec2(ruT*.09,-ruT*.07)).ra-.5;o=o*${k}+g*ruL*.035;normal=normalize(normal+(viewMatrix*vec4(o.x,0.,o.y,0.)).xyz);}`]; // agua que se riza
 
 function ruidoso(m, id, cambios, local) { // añade el ruido a un material sin quitarle lo que ya tuviera; ruP es el punto en la ciudad o, con local, dentro del objeto
@@ -31,7 +33,7 @@ const RU_MAPA = '#include <map_fragment>', ruSuelo = {
   calzada: [[RU_MAPA, `vec4 ra=texture2D(ruM,ruP.xz*.0161),rb=texture2D(ruM,ruP.xz*.0737+.37);vec4 texelColor=texture2D(map,vUv);
 vec2 ruX=mat2(.8,.6,-.6,.8)*vUv*.87+.31;float ruXk=ruQ>.5?smoothstep(.44,.56,rb.r*.75+ra.a*.25):0.;if(ruQ>.5)texelColor=mix(texelColor,texture2D(map,ruX),ruXk);
 diffuseColor*=mapTexelToLinear(texelColor);float ruD=mix(.8,1.2,ra.r)*mix(.9,1.1,rb.r);ruD*=1.-.34*smoothstep(.66,.9,rb.b)*smoothstep(.4,.75,ra.a);
-vec2 ruC=ruP.xz*.149+rb.ra*.035;float ruGm=0.;if(ruQ>.5){vec4 rc=texture2D(ruM,ruC);ruGm=smoothstep(.54,.74,ra.r*.5+rb.a*.5);float ruG=(1.-smoothstep(.0,.05,rc.g))*ruGm;ruD*=1.-.42*ruG;ruD*=.95+.1*rc.a;}
+vec2 ruC=ruP.xz*.149+rb.ra*.035;float ruGm=0.;if(ruQ>.5){vec4 rc=texture2D(ruM,ruC);ruGm=smoothstep(.54,.74,ra.r*.5+rb.a*.5);float ruG=(1.-smoothstep(.0,.05,rc.g))*ruGm;ruD*=1.-.42*ruG;ocQ*=1.-.5*ruG;ruD*=.95+.1*rc.a;}
 diffuseColor.rgb*=ruD;`]],
   acera: [[RU_MAPA, `#include <map_fragment>
 vec4 ra=texture2D(ruM,ruP.xz*.0193),rb=texture2D(ruM,ruP.xz*.0871+.21);diffuseColor.rgb*=mix(.84,1.14,ra.r)*mix(.92,1.07,rb.r)*(1.-.26*smoothstep(.62,.86,rb.a)*smoothstep(.45,.8,ra.a));`]],
@@ -60,4 +62,4 @@ vec4 w=texture2D(ruM,u*.4+o+vec2(0.,q.y*.1));vec2 p=u*.52+o.yx+(w.ra-.5)*.13;vec
 /* ---- lo que cambia en cada imagen ---- */
 function ruidoDraw(dt) {
   ruU.ruT.value = tAll % 1000; ruU.ruQ.value = CFG.q; const V = ruU.ruV.value, k = dt * .0022; V.x = (V.x + (.5 + windV.x * 3) * k) % 1; V.y = (V.y + (.35 + windV.z * 3) * k) % 1;
-  ruU.ruN.value = SKYB && !SKYB.night ? .5 * clamp(1 - CW.o * 1.1, 0, 1) * (1 - CW.fog) : 0; ruU.ruB.value = CW.fog * (CFG.q ? 1 : 0); ruU.ruH.value = CW.wet * (1 - CW.snow); ruU.ruL.value = CW.rain }
+  ruU.ruN.value = SKYB && !SKYB.night ? .5 * clamp(1 - CW.o * 1.1, 0, 1) * (1 - CW.fog) : 0; ruU.ruB.value = CW.fog * (CFG.q ? 1 : 0); ruU.ruH.value = CW.wet * (1 - CW.snow); ruU.ruL.value = CW.rain; const n = SKYB && SKYB.night; ruU.ocK.value.y = n ? .15 : .4; ruU.ocK.value.z = n ? .6 : 1 }

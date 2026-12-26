@@ -19,7 +19,7 @@ ga=mix(ga,vec3(.22,.004,.003),hit*bl*smoothstep(.5,.64,n1*.7+n2*.3)*.9);if(vC>.5
 function skinMat(tex, an, lT, lB) {
   const u = { anT: { value: an }, lT: { value: lT }, lB: { value: lB }, ...gmU }, vs = (s, n) => { Object.assign(s.uniforms, u); s.vertexShader = SKIN_V + s.vertexShader; if (n) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', 'doblar();vec3 objectNormal=vec3(dot(g0.xyz,normal),dot(g1.xyz,normal),dot(g2.xyz,normal));').replace('#include <begin_vertex>', 'vec3 transformed=cuerpo();'); else s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'doblar();vec3 transformed=cuerpo();') };
   const m = new T.MeshStandardMaterial({ map: tex, roughness: .82, side: T.DoubleSide }), d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide }); m.customProgramCacheKey = () => 'gente'; d.customProgramCacheKey = () => 'gente-s';
-  m.onBeforeCompile = s => { vs(s, true); s.fragmentShader = SKIN_F + s.fragmentShader.replace('#include <map_fragment>', SKIN_M) }; d.onBeforeCompile = s => vs(s, false); return [m, d];
+  m.onBeforeCompile = s => { vs(s, true); s.fragmentShader = SKIN_F + s.fragmentShader.replace('#include <map_fragment>', SKIN_M) }; ruidoso(m, 'gente', OC.objeto); d.onBeforeCompile = s => vs(s, false); return [m, d];
 }
 function loadGente() {
   if (gmLoad) return gmLoad; if (!ren.capabilities.isWebGL2) return gmLoad = Promise.resolve();

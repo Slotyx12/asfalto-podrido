@@ -30,4 +30,4 @@ let PIED = null; function piedra() { // monumentos: hiladas de sillares proyecta
   return ruidoso(m, 'piedra', [[RU_MAPA, `#include <map_fragment>
 vec3 sW=pow(abs(normalize(sN)),vec3(5.));sW/=sW.x+sW.y+sW.z;float sG=step(.12,vColor.r);vec4 sA=texture2D(silM,sP.zy*.42),sB=texture2D(silM,sP.xy*.42);float sH=mix(1.,smoothstep(.22,.55,sA.a*sW.x+sB.a*sW.z+sW.y),.42);{vec4 a=texture2D(ruM,vec2(sP.x+sP.z,sP.y)*.031),b=texture2D(ruM,vec2((sP.x-sP.z)*.21,sP.y*.013));diffuseColor.rgb*=mix(1.,sH*mix(.84,1.12,a.r)*(1.-.28*smoothstep(.55,.9,b.a)),sG);}`],
   [NM_MAPS, `${NM_MAPS}
-{vec2 a=(sA.xy*2.-1.)*sW.x,b=(sB.xy*2.-1.)*sW.z;vec2 g=texture2D(ruR,vec2(sP.x+sP.z,sP.y)*.37).xy*2.-1.;normal=normalize(normal+sG*(sZ*a.x+sX*b.x+(viewMatrix*vec4(0.,a.y+b.y+g.y*.2*(1.-sW.y),0.,0.)).xyz+(sX*sW.z+sZ*sW.x)*g.x*.2));}`], RG.piedra, RU_LUZ, RU_NIE]) }
+{vec2 a=(sA.xy*2.-1.)*sW.x,b=(sB.xy*2.-1.)*sW.z;vec2 g=texture2D(ruR,vec2(sP.x+sP.z,sP.y)*.37).xy*2.-1.;normal=normalize(normal+sG*(sZ*a.x+sX*b.x+(viewMatrix*vec4(0.,a.y+b.y+g.y*.2*(1.-sW.y),0.,0.)).xyz+(sX*sW.z+sZ*sW.x)*g.x*.2));}`], RG.piedra, RU_LUZ, RU_NIE, OC.piedra]) }
