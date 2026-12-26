@@ -43,6 +43,7 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/datos.js` | Coches, mejoras, precios, premios, rivales, dificultades, ciudades y misiones |
 | `js/graficos.js` | Render, cielo, texturas, partículas y calcas |
 | `js/mundo.js` | Construcción de las ciudades y monumentos |
+| `js/calle.js` | Volumen de las fachadas, mobiliario urbano, cables y coches aparcados |
 | `js/coches.js`, `js/gente.js` | Modelos de coches, zombis y peatones |
 | `js/fisica.js` | Física con Rapier: suspensión, neumáticos, choques y daños |
 | `js/clima.js` | Hora, cielo, lluvia, nieve, viento, agarre, neumáticos y tiempo real |
