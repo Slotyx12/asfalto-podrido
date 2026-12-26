@@ -1,6 +1,6 @@
 // Ruido procedural: una sola textura que se repite sin costuras, calculada al arrancar, y que usan el suelo, las fachadas, el cielo, los charcos, el humo y el fuego.
 // Canales: r nubes suaves (fbm), g grietas (borde entre celdas), b bolas (celdas de Worley), a grano fino.
-const ruU = { ruM: { value: null }, ruT: { value: 0 }, ruQ: { value: 1 }, ruN: { value: 0 }, ruB: { value: 0 }, ruH: { value: 0 }, ruL: { value: 0 }, ruV: { value: new THREE.Vector2() }, ruR: { value: null }, ruS: { value: 0 } };
+const ruU = { ruM: { value: null }, ruT: { value: 0 }, ruQ: { value: 1 }, ruN: { value: 0 }, ruB: { value: 0 }, ruH: { value: 0 }, ruL: { value: 0 }, ruV: { value: new THREE.Vector2() }, ruR: { value: null }, ruS: { value: 0 }, ruK: { value: null } };
 ruU.ruM.value = (() => {
   let s = 90210; const az = () => (s = (s * 16807) % 2147483647) / 2147483647, N = 256, F = Math.floor, D = new Uint8Array(N * N * 4), sua = t => t * t * t * (t * (t * 6 - 15) + 10);
   const perlin = per => { const G = Array.from({ length: per * per }, () => { const a = az() * 6.2832; return [Math.cos(a), Math.sin(a)] }), g = (i, j, x, y) => { const v = G[(j % per) * per + i % per]; return v[0] * x + v[1] * y }; return (x, y) => { x *= per; y *= per; const i = F(x), j = F(y), u = x - i, v = y - j, a = sua(u), b = sua(v), p = g(i, j, u, v), q = g(i, j + 1, u, v - 1); return (p + (g(i + 1, j, u - 1, v) - p) * a) * (1 - b) + (q + (g(i + 1, j + 1, u - 1, v - 1) - q) * a) * b } };
@@ -16,20 +16,20 @@ ruU.ruM.value = (() => {
   const t = new THREE.DataTexture(D, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t })();
 
 // ruT tiempo · ruQ calidad · ruN fuerza de las sombras de nube · ruB bancos de niebla · ruH suelo mojado · ruL lluvia · ruS nieve · ruV lo que han avanzado las nubes
-const RU_G = 'uniform sampler2D ruM,ruR;uniform float ruT,ruQ,ruN,ruB,ruH,ruL,ruS;uniform vec2 ruV;varying vec3 ruP;\n';
+const RU_G = 'uniform sampler2D ruM,ruR,ruK;uniform float ruT,ruQ,ruN,ruB,ruH,ruL,ruS;uniform vec2 ruV;varying vec3 ruP;\n';
 const RU_SOL = '\nif(ruN>.01){float ruS=1.-ruN*smoothstep(.46,.72,texture2D(ruM,ruP.xz*.0047+ruV).r);reflectedLight.directDiffuse*=ruS;reflectedLight.directSpecular*=ruS;}'; // sombras de nube que cruzan la ciudad
 const RU_LUZ = ['#include <lights_fragment_end>', '#include <lights_fragment_end>' + RU_SOL];
 const RU_NIE = ['#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'if(ruB>.01)fogFactor=clamp(fogFactor*(1.+ruB*(texture2D(ruM,ruP.xz*.0083+ruV*4.+ruP.y*.006).r-.5)*.62),0.,1.);\ngl_FragColor.rgb = mix(')]; // bancos de niebla
 const RU_ONDA = k => ['#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec2 w=ruP.xz;vec2 o=texture2D(ruM,w*.21+ruT*vec2(.021,.013)).ra+texture2D(ruM,w*.33-ruT*vec2(.017,.024)).ar-1.;vec2 g=texture2D(ruM,w*.37+vec2(ruT*.09,-ruT*.07)).ra-.5;o=o*${k}+g*ruL*.035;normal=normalize(normal+(viewMatrix*vec4(o.x,0.,o.y,0.)).xyz);}`]; // agua que se riza
 
-function ruidoso(m, id, cambios) { // añade el ruido a un material sin quitarle lo que ya tuviera; ruP es el punto en la ciudad
-  const antes = m.onBeforeCompile; m.onBeforeCompile = s => { antes.call(m, s); Object.assign(s.uniforms, ruU); s.vertexShader = 'varying vec3 ruP;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n{vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nruP=(modelMatrix*q).xyz;}'); let f = s.fragmentShader; for (const [a, b] of cambios) { if (!f.includes(a)) console.warn('ruido', id, a.slice(0, 60)); f = f.replace(a, () => b) } s.fragmentShader = RU_G + f };
+function ruidoso(m, id, cambios, local) { // añade el ruido a un material sin quitarle lo que ya tuviera; ruP es el punto en la ciudad o, con local, dentro del objeto
+  const antes = m.onBeforeCompile; m.onBeforeCompile = s => { antes.call(m, s); Object.assign(s.uniforms, ruU); s.vertexShader = 'varying vec3 ruP;\n' + s.vertexShader.replace('#include <fog_vertex>', local ? '#include <fog_vertex>\nruP=position;' : '#include <fog_vertex>\n{vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nruP=(modelMatrix*q).xyz;}'); let f = s.fragmentShader; for (const [a, b] of cambios) { if (!f.includes(a)) console.warn('ruido', id, a.slice(0, 60)); f = f.replace(a, () => b) } s.fragmentShader = RU_G + f };
   m.customProgramCacheKey = () => 'ruido-' + id; m.needsUpdate = true; return m }
 
 /* ---- suelo: manchas grandes, desgaste, grietas y zonas que se secan antes que otras ---- */
 const RU_MAPA = '#include <map_fragment>', ruSuelo = {
   calzada: [[RU_MAPA, `vec4 ra=texture2D(ruM,ruP.xz*.0161),rb=texture2D(ruM,ruP.xz*.0737+.37);vec4 texelColor=texture2D(map,vUv);
-if(ruQ>.5)texelColor=mix(texelColor,texture2D(map,mat2(.8,.6,-.6,.8)*vUv*.87+.31),smoothstep(.44,.56,rb.r*.75+ra.a*.25));
+vec2 ruX=mat2(.8,.6,-.6,.8)*vUv*.87+.31;float ruXk=ruQ>.5?smoothstep(.44,.56,rb.r*.75+ra.a*.25):0.;if(ruQ>.5)texelColor=mix(texelColor,texture2D(map,ruX),ruXk);
 diffuseColor*=mapTexelToLinear(texelColor);float ruD=mix(.8,1.2,ra.r)*mix(.9,1.1,rb.r);ruD*=1.-.34*smoothstep(.66,.9,rb.b)*smoothstep(.4,.75,ra.a);
 vec2 ruC=ruP.xz*.149+rb.ra*.035;float ruGm=0.;if(ruQ>.5){vec4 rc=texture2D(ruM,ruC);ruGm=smoothstep(.54,.74,ra.r*.5+rb.a*.5);float ruG=(1.-smoothstep(.0,.05,rc.g))*ruGm;ruD*=1.-.42*ruG;ruD*=.95+.1*rc.a;}
 diffuseColor.rgb*=ruD;`]],
@@ -39,9 +39,6 @@ vec4 ra=texture2D(ruM,ruP.xz*.0193),rb=texture2D(ruM,ruP.xz*.0871+.21);diffuseCo
 vec4 ra=texture2D(ruM,ruP.xz*.021),rb=texture2D(ruM,ruP.xz*.11+.4);diffuseColor.rgb*=mix(.72,1.2,rb.r)*mix(vec3(.86,1.,.8),vec3(1.3,1.1,.78),smoothstep(.42,.78,ra.r));`]],
   tejado: [[RU_MAPA, `#include <map_fragment>
 vec4 ra=texture2D(ruM,ruP.xz*.031),rb=texture2D(ruM,ruP.xz*.17+.6);diffuseColor.rgb*=mix(.78,1.16,ra.r)*mix(vec3(1.),vec3(.62,.68,.5),smoothstep(.6,.85,rb.r*.6+ra.a*.4)*.55);`]] };
-const ruMojado = (seco, mojado, osc) => ['#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-{float ruW=smoothstep(0.,1.,clamp(ruH*1.5-(rb.r*.7+ra.a*.3)*.66,0.,1.));roughnessFactor=mix(${seco},${mojado},ruW)+(rb.a-.5)*.12+(ra.r*.4+rb.r*.6-.5)*.5*ruW;roughnessFactor=mix(clamp(roughnessFactor,.12,1.),.8,nv);diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.,${osc},ruW),diffuseColor.rgb,nv);}`];
-
 /* ---- fachadas: chorretones, humedad al pie y manchas distintas en cada muro ---- */
 const RU_MURO = `{vec3 w=ruP;float x=dot(w.xz,vec2(-vRn.z,vRn.x))+vMu*53.;vec4 a=texture2D(ruM,vec2(x,w.y)*.037),b=texture2D(ruM,vec2(x*.23,w.y*.017+vMu*3.));float m=mix(.86,1.12,a.r)*(1.-.24*smoothstep(.58,.9,b.a)*(.4+.6*a.a));
 m*=1.-.34*exp(-max(w.y,0.)*.75)*smoothstep(.25,.75,texture2D(ruM,vec2(x*.09,.37)).r*.7+a.a*.3);diffuseColor.rgb*=m;}`;

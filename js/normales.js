@@ -17,7 +17,7 @@ const NM_MAPS = '#include <normal_fragment_maps>', NM_SUELO = f => [NM_MAPS, `${
 {vec2 o=${f};if(nv>.01){vec2 s=(texture2D(ruR,ruP.xz*.09).xy*2.-1.)*.5+(texture2D(ruR,ruP.xz*.41).xy*2.-1.)*.22;o=mix(o,s,nv);normal=mix(normal,geometryNormal,nv*.8);}normal=normalize(normal+(viewMatrix*vec4(o.x,0.,o.y,0.)).xyz);}`];
 const NM = {
   // grietas hundidas y calzada con ondulaciones suaves, que se notan sobre todo en mojado
-  calzada: NM_SUELO('(texture2D(ruR,ruP.xz*.0737+.37).xy*2.-1.)*(.09+.09*ruH)+(texture2D(ruR,ruC).zw*2.-1.)*ruGm*.95'), acera: NM_SUELO('vec2(0.)'), cesped: NM_SUELO('(texture2D(ruR,ruP.xz*.19).xy*2.-1.)*.45'),
+  calzada: NM_SUELO('(texture2D(ruR,ruP.xz*.0737+.37).xy*2.-1.)*(.08-.045*ruH)+(texture2D(ruR,ruC).zw*2.-1.)*ruGm*.95'), acera: NM_SUELO('vec2(0.)'), cesped: NM_SUELO('(texture2D(ruR,ruP.xz*.19).xy*2.-1.)*.45'),
   // fachada: normal del dibujo en su punto hundido y, de cerca, grano de revoco fuera de los cristales
   fachada: [NM_MAPS, `{vec4 h=textureGrad(bumpMap,vUv,dFdx(rO()),dFdy(rO()));vec3 m=h.xyz*2.-1.,n=normalize(vRn),t=vec3(-n.z,0.,n.x);float d=length(vRw);if(ruQ>.5&&d<34.)m.xy+=(texture2D(ruR,vec2(dot(ruP.xz,t.xz),ruP.y)*1.1).xy*2.-1.)*.12*smoothstep(.5,.58,h.a)*(1.-smoothstep(16.,34.,d));normal=normalize((viewMatrix*vec4(t*m.x+vec3(0.,1.,0.)*m.y+n*m.z,0.)).xyz);}`],
   // bordillos, cornisas y remates: aspereza de cerca
@@ -30,4 +30,4 @@ let PIED = null; function piedra() { // monumentos: hiladas de sillares proyecta
   return ruidoso(m, 'piedra', [[RU_MAPA, `#include <map_fragment>
 vec3 sW=pow(abs(normalize(sN)),vec3(5.));sW/=sW.x+sW.y+sW.z;float sG=step(.12,vColor.r);vec4 sA=texture2D(silM,sP.zy*.42),sB=texture2D(silM,sP.xy*.42);float sH=mix(1.,smoothstep(.22,.55,sA.a*sW.x+sB.a*sW.z+sW.y),.42);{vec4 a=texture2D(ruM,vec2(sP.x+sP.z,sP.y)*.031),b=texture2D(ruM,vec2((sP.x-sP.z)*.21,sP.y*.013));diffuseColor.rgb*=mix(1.,sH*mix(.84,1.12,a.r)*(1.-.28*smoothstep(.55,.9,b.a)),sG);}`],
   [NM_MAPS, `${NM_MAPS}
-{vec2 a=(sA.xy*2.-1.)*sW.x,b=(sB.xy*2.-1.)*sW.z;vec2 g=texture2D(ruR,vec2(sP.x+sP.z,sP.y)*.37).xy*2.-1.;normal=normalize(normal+sG*(sZ*a.x+sX*b.x+(viewMatrix*vec4(0.,a.y+b.y+g.y*.2*(1.-sW.y),0.,0.)).xyz+(sX*sW.z+sZ*sW.x)*g.x*.2));}`], RU_LUZ, RU_NIE]) }
+{vec2 a=(sA.xy*2.-1.)*sW.x,b=(sB.xy*2.-1.)*sW.z;vec2 g=texture2D(ruR,vec2(sP.x+sP.z,sP.y)*.37).xy*2.-1.;normal=normalize(normal+sG*(sZ*a.x+sX*b.x+(viewMatrix*vec4(0.,a.y+b.y+g.y*.2*(1.-sW.y),0.,0.)).xyz+(sX*sW.z+sZ*sW.x)*g.x*.2));}`], RG.piedra, RU_LUZ, RU_NIE]) }

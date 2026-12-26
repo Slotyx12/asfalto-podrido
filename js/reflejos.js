@@ -2,7 +2,11 @@
 // Donde la cara queda vacía se ve el cielo de siempre; donde hay edificios, árboles o tráfico, la chapa y los cristales los reflejan.
 const refU = { cubo: { value: null }, k: { value: 0 } }; let cubRT = null, cubC = null, cubI = 0, cubN = 0; const CARAS = [0, 4, 1, 5, 2, 0, 4, 1, 5, 3]; // la de abajo y la del cielo cambian poco: se refrescan menos
 function espejo(m, q) { if (!ren.capabilities.isWebGL2) return m; m.onBeforeCompile = s => { s.uniforms.cuboR = refU.cubo; s.uniforms.cuboK = refU.k; s.fragmentShader = 'uniform samplerCube cuboR;uniform float cuboK;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-if(cuboK>0.){vec3 rv=inverseTransformDirection(reflect(-geometry.viewDir,geometry.normal),viewMatrix);vec4 ra=textureLod(cuboR,rv,material.specularRoughness*5.),rb=textureLod(cuboR,rv,.4);radiance=mix(radiance,ra.rgb/max(ra.a,.01)*${q.toFixed(2)},ra.a*cuboK);
+if(cuboK>0.){float rgB=0.;
+#ifdef CLEARCOAT
+rgB=max(0.,material.clearcoatRoughness-.08)*6.;
+#endif
+vec3 rv=inverseTransformDirection(reflect(-geometry.viewDir,geometry.normal),viewMatrix);vec4 ra=textureLod(cuboR,rv,material.specularRoughness*5.),rb=textureLod(cuboR,rv,.4+rgB);radiance=mix(radiance,ra.rgb/max(ra.a,.01)*${q.toFixed(2)},ra.a*cuboK);
 #ifdef CLEARCOAT
 clearcoatRadiance=mix(clearcoatRadiance,rb.rgb/max(rb.a,.01)*${q.toFixed(2)},rb.a*cuboK);
 #endif
