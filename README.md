@@ -50,6 +50,7 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/datos.js` | Coches, mejoras, precios, premios, rivales, dificultades, ciudades y misiones |
 | `js/ruido.js` | Ruido procedural para suelo, fachadas, cielo, agua, humo y fuego |
 | `js/normales.js` | Mapas de normales de fachadas, losetas, piedra, troncos y grietas |
+| `js/sombras.js` | Sombras suaves del sol, con penumbra según la distancia |
 | `js/oclusion.js` | Oclusión ambiental: cielo visible en cada calle y huecos de los materiales |
 | `js/rugosidad.js` | Mapas de rugosidad: qué brilla y qué es mate |
 | `js/graficos.js` | Render, cielo, texturas, partículas y calcas |

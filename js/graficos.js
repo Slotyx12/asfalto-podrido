@@ -79,7 +79,7 @@ if(k>0.)s=mix(1.,s,k*mix(clamp(texture2D(col,u).a,0.,1.),1.,1.-smoothstep(.35,.7
   }
 }
 function setQuality() {
-  const q = CFG.q; ren.setPixelRatio(min(devicePixelRatio || 1, [.8, 1, 1.6][q]) * RS); ren.shadowMap.enabled = q > 0; const sz = q > 1 ? 2048 : 1024;
+  const q = CFG.q; ren.setPixelRatio(min(devicePixelRatio || 1, [.8, 1, 1.6][q]) * RS); ren.shadowMap.enabled = q > 0; ren.shadowMap.type = q > 1 ? T.PCFSoftShadowMap : T.PCFShadowMap; /* decide cuántas muestras toma sombras.js */ const sz = q > 1 ? 2048 : 1024;
   if (sun.shadow.mapSize.x !== sz) { sun.shadow.mapSize.set(sz, sz); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null } }
   if (comp) { comp.renderTarget1.dispose(); comp.renderTarget2.dispose(); bloom.dispose(); if (aoPass) aoPass.dispose() } aoPass = null;
   if (q === 0) { comp = finalPass = fxaa = bloom = null; ren.toneMapping = T.ACESFilmicToneMapping; ren.outputEncoding = T.sRGBEncoding }
