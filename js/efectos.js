@@ -49,7 +49,7 @@ function driftTurbo(dt) {
 const REC = 100, REP_PRE = 40, REP_POST = .7; let tape = [], recN = 0, rep = null, slowT = 0;
 const grab = o => [o, ...o.position.toArray(), o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w];
 function record() { // guarda las posiciones de cada paso; con esto se reproduce sin tocar la partida
-  if (!CFG.replay) return; const P = []; for (let i = 0; i < NZ; i++) { const z = zs[i]; if (!z || z.gone || abs(z.x - me.x) > 34 || abs(z.z - me.z) > 34) continue; const a = new Float32Array(PM.length * 16); PM.forEach((m, k) => a.set(m.src.subarray(i * 16, i * 16 + 16), k * 16)); P.push([i, a]) }
+  if (!CFG.replay) return; const P = []; for (let i = 0; i < NZ; i++) { const z = zs[i]; if (!z || z.gone || abs(z.x - me.x) > 34 || abs(z.z - me.z) > 34) continue; if (GM) { P.push([i, packOne(i)]); continue } const a = new Float32Array(PM.length * 16); PM.forEach((m, k) => a.set(m.src.subarray(i * 16, i * 16 + 16), k * 16)); P.push([i, a]) }
   tape.push({ n: ++recN, C: cars.map(c => [...grab(c.mesh), c.mesh.userData.wh.map(w => [w.o.position.y, w.o.rotation.y, w.m.rotation.x])]), B: debris.map(d => grab(d.m)), P }); if (tape.length > REC) tape.shift();
 }
 function wantReplay(kind, c) { if (!CFG.replay || S.rep || S.game === 'crono' || S.el - (S.repT ?? -99) < 25) return; S.rep = { kind, c, at: recN + 1, t: REP_POST } }
@@ -65,7 +65,7 @@ const qR = new T.Quaternion(), lerpO = (a, b, k) => { const o = a[0]; o.position
 function showFrame(f) {
   const F = rep.F, i = min(F.length - 2, floor(f)), k = f - i, A = F[i], B = F[i + 1]; for (const a of A.C) { const b = B.C.find(q => q[0] === a[0]) || a; lerpO(a, b, k); a[0].userData.wh.forEach((w, j) => { w.o.position.y = a[8][j][0]; w.o.rotation.y = a[8][j][1]; w.m.rotation.x = a[8][j][2] + (b[8][j][2] - a[8][j][2]) * k }) }
   for (const d of debris) { const a = A.B.find(q => q[0] === d.m); d.m.visible = !!a; if (a) lerpO(a, B.B.find(q => q[0] === d.m) || a, k) }
-  for (const [n, a] of A.P) { const q = B.P.find(p => p[0] === n), b = q ? q[1] : a; PM.forEach((m, j) => { for (let e = 0; e < 16; e++) m.src[n * 16 + e] = a[j * 16 + e] + (b[j * 16 + e] - a[j * 16 + e]) * k }) }
+  for (const [n, a] of A.P) { const q = B.P.find(p => p[0] === n), b = q ? q[1] : a; if (GM) blendOne(n, a, b, k); else PM.forEach((m, j) => { for (let e = 0; e < 16; e++) m.src[n * 16 + e] = a[j * 16 + e] + (b[j * 16 + e] - a[j * 16 + e]) * k }) }
 }
 function replayStep(dt) {
   rep.real += dt; const v = abs(rep.f - rep.ev) < 11 ? .24 : .72; rep.f += v * dt * 60; if (!rep.done && rep.f >= rep.ev) { rep.done = true; burnt(); const q = rep.F[rep.ev].C.find(o => o[0] === rep.c.mesh), x = q ? q[1] : me.x, z = q ? q[3] : me.z; if (rep.kind === 'coche') { fire(x, 1.2, z, 36, { v: 9, up: 11, s: 4.5 }); sparks(x, 1.2, z, 40, 0, 0, 14); smoke(x, 1.5, z, 18, COL.dark, { v: 4, up: 7, s: 3.5, life: 2.4, a: .8 }); hit(1.8, 420, .9) } else { drops(x + sin(me.h) * 2.4, 1, z + cos(me.h) * 2.4, CFG.gore ? 40 : 14, [COL.blood, COL.blood2], { v: 5, up: 7, vx: me.vx * .4, vz: me.vz * .4 }); hit(.7, 380, .7) } }
