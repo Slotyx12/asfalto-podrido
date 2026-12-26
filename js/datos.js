@@ -37,24 +37,26 @@ const DIFFS = [
 // Cada misión lee un contador guardado por ciudad. Con 2 de las 3 primeras se abre la siguiente ciudad; las de «extra» dan puntos (p).
 const NEED = 2;
 const CITIES = [
-  { id: 'castellbisbal', name: 'Castellbisbal', txt: 'Calles de pueblo entre la iglesia de Sant Vicenç y la autovía.', sky: 'dia', styles: [2, 1, 1, 2], tints: [0xf2e3c6, 0xe8c79a, 0xd9a878, 0xf6f0e2, 0xc98f6a], hills: 'montserrat',
+  { id: 'barcelona', name: 'Barcelona', txt: 'El Eixample alrededor de la Sagrada Família, al anochecer.', sky: 'ocaso', styles: [3, 0, 3, 3], tints: [0xf0e2c4, 0xe4cda2, 0xd6b68e, 0xe9e4da, 0xc9a98c], hills: 'suave', panot: true,
     missions: [{ k: 'cars', n: 3, t: 'Destroza 3 coches rivales' }, { k: 'kills', n: 40, t: 'Atropella a 40' }, { k: 'wins', n: 1, t: 'Gana una carrera' }],
     extra: [{ k: 'sweeps', n: 10, t: 'Atropella a 10 derrapando', p: 4000 }, { k: 'mini3', n: 5, t: 'Suelta 5 turbos de derrape a carga completa', p: 3000 }, { k: 'surv', n: 120, t: 'Aguanta 120 segundos en supervivencia', p: 5000 }] },
-  { id: 'granollers', name: 'Granollers', txt: 'El casco antiguo y la Porxada, por la que se puede cruzar con el coche.', sky: 'tarde', styles: [0, 2, 1, 0], tints: [0xf0d9b0, 0xe2b98a, 0xd89a72, 0xeee6d6, 0xc7b9a0], hills: 'suave',
+  { id: 'lleida', name: 'Lleida', txt: 'El Eix Comercial y Blondel, con niebla y la Seu Vella vigilando.', sky: 'niebla', styles: [0, 1, 0, 3], tints: [0xe9dcc2, 0xd8b48a, 0xc99a7a, 0xe0dcd2, 0xb8a78e], hills: null,
     missions: [{ k: 'cars', n: 6, t: 'Destroza 6 coches rivales' }, { k: 'kills', n: 90, t: 'Atropella a 90' }, { k: 'combo', n: 5, t: 'Encadena 5 atropellos seguidos' }],
     extra: [{ k: 'jump', n: 25, t: 'Haz un salto de 25 metros', p: 4000 }, { k: 'clean', n: 1, t: 'Gana sin bajar del 70 % de chapa', p: 8000 }, { k: 'poli', n: 1, t: 'Escapa de la policía', p: 8000 }] },
-  { id: 'lleida', name: 'Lleida', txt: 'El Eix Comercial y Blondel, con niebla y la Seu Vella vigilando.', sky: 'niebla', styles: [0, 1, 0, 3], tints: [0xe9dcc2, 0xd8b48a, 0xc99a7a, 0xe0dcd2, 0xb8a78e], hills: null,
+  { id: 'granollers', name: 'Granollers', txt: 'El casco antiguo y la Porxada, por la que se puede cruzar con el coche.', sky: 'tarde', styles: [0, 2, 1, 0], tints: [0xf0d9b0, 0xe2b98a, 0xd89a72, 0xeee6d6, 0xc7b9a0], hills: 'suave',
     missions: [{ k: 'cars', n: 10, t: 'Destroza 10 coches rivales' }, { k: 'kills', n: 150, t: 'Atropella a 150' }, { k: 'hard', n: 1, t: 'Gana en Difícil o Nightmare' }],
-    extra: [{ k: 'sweeps', n: 40, t: 'Atropella a 40 derrapando', p: 8000 }, { k: 'surv', n: 180, t: 'Aguanta 180 segundos en supervivencia', p: 10000 }, { k: 'crono', n: 1, lim: 140, t: 'Baja de 2:20 en contrarreloj', p: 10000 }] },
-  { id: 'barcelona', name: 'Barcelona', txt: 'El Eixample alrededor de la Sagrada Família, al anochecer.', sky: 'ocaso', styles: [3, 0, 3, 3], tints: [0xf0e2c4, 0xe4cda2, 0xd6b68e, 0xe9e4da, 0xc9a98c], hills: 'suave', panot: true,
+    extra: [{ k: 'sweeps', n: 40, t: 'Atropella a 40 derrapando', p: 8000 }, { k: 'surv', n: 180, t: 'Aguanta 180 segundos en supervivencia', p: 10000 }, { k: 'crono', n: 1, lim: 190, t: 'Baja de 3:10 en contrarreloj', p: 10000 }] },
+  { id: 'castellbisbal', name: 'Castellbisbal', txt: 'Calles de pueblo entre la iglesia de Sant Vicenç y la autovía.', sky: 'dia', styles: [2, 1, 1, 2], tints: [0xf2e3c6, 0xe8c79a, 0xd9a878, 0xf6f0e2, 0xc98f6a], hills: 'montserrat',
     missions: [{ k: 'cars', n: 15, t: 'Destroza 15 coches rivales' }, { k: 'kills', n: 250, t: 'Atropella a 250' }, { k: 'night', n: 1, t: 'Gana en Nightmare' }],
     extra: [{ k: 'jump', n: 35, t: 'Haz un salto de 35 metros', p: 8000 }, { k: 'clean', n: 2, t: 'Gana 2 veces sin bajar del 70 % de chapa', p: 12000 }, { k: 'poli', n: 3, t: 'Escapa 3 veces de la policía', p: 15000 }] }];
 const LAPS = 3, NZ = 120, REPAIR = 600, NCP = 8;
 
 /* ---- progreso y configuración, guardados en este navegador ---- */
 const CFG_DEF = { q: 1, music: 60, fx: 80, cam: 0, steer: 100, shake: true, gore: true, fps: false, auto: true, vib: true, replay: true };
-const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'castellbisbal', diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {}, game: 'carrera', hora: 'ciudad', clima: 'sorpresa', tyres: ['serie'], tyre: 'serie', crono: {}, fan: 'yo', surv: {}, gr: {}, nick: '', uid: '', champ: null, cups: {} };
-try { const s = JSON.parse(localStorage.getItem('asfalto-podrido') || '{}'); Object.assign(SAVE, s); SAVE.cfg = { ...CFG_DEF, ...s.cfg } } catch (e) { }
+const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'barcelona', open: [], diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {}, game: 'carrera', hora: 'ciudad', clima: 'sorpresa', tyres: ['serie'], tyre: 'serie', crono: {}, fan: 'yo', surv: {}, gr: {}, nick: '', uid: '', champ: null, cups: {} };
+// antes el orden era Castellbisbal, Granollers, Lleida y Barcelona: quien ya jugaba conserva las ciudades que tenía abiertas
+function oldOpen(p) { const L = ['castellbisbal'], n = (c, m) => m.filter(([k, v]) => ((p[c] || {})[k] || 0) >= v).length; if (n('castellbisbal', [['cars', 3], ['kills', 40], ['wins', 1]]) < NEED) return L; L.push('granollers'); if (n('granollers', [['cars', 6], ['kills', 90], ['combo', 5]]) < NEED) return L; L.push('lleida'); if (n('lleida', [['cars', 10], ['kills', 150], ['hard', 1]]) >= NEED) L.push('barcelona'); return L }
+try { const s = JSON.parse(localStorage.getItem('asfalto-podrido') || '{}'); Object.assign(SAVE, s); if (Object.keys(s).length && !Array.isArray(s.open)) SAVE.open = oldOpen(s.prog || {}); SAVE.cfg = { ...CFG_DEF, ...s.cfg } } catch (e) { }
 const CFG = SAVE.cfg;
 let EV = null; const CUR = () => EV || SAVE; // en el campeonato manda la prueba; en lo demás, lo elegido en el menú
 const save = () => { try { localStorage.setItem('asfalto-podrido', JSON.stringify(SAVE)) } catch (e) { } };
@@ -62,7 +64,7 @@ const prog = id => SAVE.prog[id] || (SAVE.prog[id] = { cars: 0, kills: 0, wins: 
 const missionDone = (c, m) => (prog(c.id)[m.k] || 0) >= m.n;
 const doneCount = c => c.missions.filter(m => missionDone(c, m)).length;
 const allM = c => [...c.missions, ...c.extra];
-const unlocked = i => i === 0 || (unlocked(i - 1) && doneCount(CITIES[i - 1]) >= NEED);
+const unlocked = i => i === 0 || SAVE.open.includes(CITIES[i].id) || (unlocked(i - 1) && doneCount(CITIES[i - 1]) >= NEED);
 { // una partida guardada no puede dejar seleccionada una ciudad bloqueada
   const i = CITIES.findIndex(c => c.id === SAVE.city); if (i < 0 || !unlocked(i)) SAVE.city = CITIES[0].id;
   if (!DIFFS[SAVE.diff]) SAVE.diff = 1; if (!MODES.some(m => m.id === SAVE.game)) SAVE.game = 'carrera'; if (!CARS[SAVE.car] || !SAVE.own.includes(SAVE.car)) SAVE.car = 0; if (SAVE.champ && !(Array.isArray(SAVE.champ.cal) && CARS[SAVE.champ.car] && DIFFS[SAVE.champ.diff])) SAVE.champ = null;

@@ -1,6 +1,6 @@
 # Asfalto podrido
 
-Juego 3D de carreras y combate de coches para el navegador, inspirado en los clásicos de los noventa. Se corre por las calles reales de Castellbisbal, Granollers, Lleida y Barcelona contra cinco rivales.
+Juego 3D de carreras y combate de coches para el navegador, inspirado en los clásicos de los noventa. Se corre por las calles reales de Barcelona, Lleida, Granollers y Castellbisbal contra cinco rivales.
 
 Se gana de tres formas: cruzando la meta en primer lugar tras 3 vueltas, destrozando a todos los rivales o no dejando a nadie en pie antes de que se agote el tiempo.
 
@@ -8,7 +8,7 @@ Se gana de tres formas: cruzando la meta en primer lugar tras 3 vueltas, destroz
 - **Ciudades:** cada una tiene 3 misiones. Con 2 cumplidas se abre la siguiente. El progreso se guarda en el navegador.
 - **Carrera:** el marcador muestra tu puesto, la distancia en segundos con el rival de delante y un mapa del circuito con los objetos por colores. Ir justo detrás de otro coche da rebufo.
 - **Modos:** carrera, contrarreloj (contra tu mejor tiempo), supervivencia (oleadas sin meta) y persecución (escapar de la policía en 16 controles).
-- **Campeonato:** cuatro carreras puntuables (10, 7, 5, 3, 2 y 1 puntos, y 1 más por rival destrozado) con el clima sorteado al empezar. Los daños pasan de una a otra, y entre pruebas se repara y se cambian los neumáticos. Los tres primeros llegan a la final contra Don Cárter; quien la gana se queda con su coche.
+- **Campeonato:** cuatro carreras puntuables (10, 7, 5, 3, 2 y 1 puntos, y 1 más por rival destrozado) con el clima sorteado al empezar. Los rivales aprietan más en cada prueba. Los daños pasan de una a otra, y entre pruebas se repara y se cambian los neumáticos. Los tres primeros llegan a la final contra Don Cárter; quien la gana se queda con su coche.
 - **Fantasma:** en contrarreloj puedes correr contra tu mejor recorrido o contra el del líder del mes.
 - **Retos con premio:** tres por ciudad, además de las misiones. Dan puntos para la tienda y no hacen falta para abrir ciudades.
 - **Hora del día:** la de cada ciudad, amanecer, mediodía, tarde, atardecer, noche o la hora real.
