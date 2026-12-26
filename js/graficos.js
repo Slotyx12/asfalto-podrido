@@ -22,8 +22,8 @@ vec3 foto(sampler2D s,vec3 a,vec3 v){float e=asin(clamp(v.y,0.,1.));e=e<a.z?e*a.
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
 void main(){vec3 v=normalize(d);float y=max(v.y,0.);vec3 c=mix(hor,up,pow(y,.55));float s=max(dot(v,sunD),0.);
-if(pk>.5){vec3 f=mix(foto(p1,a1,v)*g1,foto(p2,a2,v)*1.5*od,ov);f+=sunC*(pow(s,700.)*5.+pow(s,24.)*.22)*(1.-ov);c=mix(hor,mix(f,hor,fk),smoothstep(0.,.13,v.y));}else{
-c+=sunC*(pow(s,900.)*8.*(1.-night*.6)+pow(s,12.)*.28);if(night>.5){c+=sunC*smoothstep(.9988,.9992,s)*1.4;vec2 q=v.xz/(v.y+.2)*90.;c+=vec3(step(.997,h(floor(q))))*.5*y;}
+if(pk>.5){vec3 f=mix(foto(p1,a1,v)*g1,foto(p2,a2,v)*1.5*od,ov);f+=sunC*(pow(s,900.)*3.+pow(s,40.)*.08)*(1.-ov);c=mix(hor,mix(f,hor,fk),smoothstep(0.,.13,v.y));}else{
+c+=sunC*(pow(s,900.)*mix(4.,3.2,night)+pow(s,12.)*mix(.12,.28,night));if(night>.5){c+=sunC*smoothstep(.9988,.9992,s)*1.4;vec2 q=v.xz/(v.y+.2)*90.;c+=vec3(step(.997,h(floor(q))))*.5*y;}
 if(v.y>.02){vec2 p=v.xz/(v.y+.12)*1.5+t*.006;float f=fb(p),k=smoothstep(1.-cloud*.75,1.2-cloud*.45,f+.28)*smoothstep(.02,.22,v.y);vec3 cc=mix(hor*1.05,sunC*.95,.35+.5*fb(p+sunD.xz*.35));cc=mix(cc,hor*.55,smoothstep(.55,.9,f)*.5);c=mix(c,cc*(1.-night*.6)+flash*vec3(.7,.75,.9),k*.9);}}
 c+=flash*.12;gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
@@ -48,7 +48,7 @@ let aoPass = null, comp = null, finalPass = null, fxaa = null, bloom = null;
 const FINAL = { uniforms: { tDiffuse: { value: null }, t: { value: 0 }, ex: { value: 1 }, night: { value: 0 }, hurt: { value: 0 }, speed: { value: 0 }, glare: { value: 0 }, sunP: { value: new T.Vector2() }, asp: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
   fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t,ex,night,hurt,speed,glare,asp;uniform vec2 sunP;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 q=u-.5;float r=dot(q,q);vec3 c=texture2D(tDiffuse,u).rgb;if(speed>.01){for(int i=1;i<6;i++)c+=texture2D(tDiffuse,u-q*float(i)*.012*speed*smoothstep(.02,.3,r)).rgb;c/=6.;}
-if(glare>.01){vec2 e=(u-sunP)*vec2(asp,1.);float gd=dot(e,e);c+=vec3(1.,.74,.42)*glare*(exp(-gd*22.)*2.2+exp(-gd*3.)*.62+.1);}
+if(glare>.01){vec2 e=(u-sunP)*vec2(asp,1.);float gd=dot(e,e);c+=vec3(1.,.74,.42)*glare*(exp(-gd*70.)*.5+exp(-gd*14.)*.09)*smoothstep(sunP.y-.2,sunP.y-.04,u.y);}
 c=aces(c*ex*.66);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,mix(1.12,.9,night));c=mix(c,c*c*(3.-2.*c),.35);
 c*=1.-r*mix(.55,1.1,night);c=mix(c,vec3(.45,0.,0.)*(l+.25),hurt*smoothstep(.08,.45,r));c+=(fract(sin(dot(u*913.+t,vec2(12.9,78.2)))*43758.5)-.5)*mix(.018,.045,night);gl_FragColor=vec4(c,1.);}` };
 // sombras de contacto: con la profundidad de la imagen oscurece rincones, bajos y pies de fachada. Se calcula a media resolución; con calidad automática es lo primero que se apaga
