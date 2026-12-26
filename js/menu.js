@@ -36,7 +36,7 @@ function shopTyres() { $('tNeum').innerHTML = NEUM.map(q => { const own = SAVE.t
 const pct = v => v === 1 ? 'normal' : (v > 1 ? '+' : '−') + Math.round(abs(v - 1) * 100) + '\u00a0%';
 function pay(n) { if (SAVE.money < n) return false; SAVE.money -= n; audio(); volumes(); blip(520, 1040, .16); return true }
 $('tVolver').onclick = () => go(shopBack);
-document.querySelectorAll('.ley').forEach(l => l.innerHTML = POW.map((p, i) => `<li><i style="background:${HEX[i]}"></i>${p.n}</li>`).join(''));
+document.querySelectorAll('.ley').forEach(l => l.innerHTML = POW.map((p, i) => `<li><i style="background:${HEX[i]}"></i>${p.n}</li>`).join('') + '<li class="mina"><i></i>Mina</li>');
 
 async function startRace() { audio(); volumes(); if (!await loadCity(CUR().city)) return; await mods3(CARS[CUR().car], EV && EV.final && BOSS, CUR().game === 'poli' && POLI); const led = CUR().game === 'crono' && SAVE.fan === 'lider' ? await fetchLead(W.id) : null; startClima(); reset('count'); putGhost(led); if (EV) chStart(); last = {}; camMode = CFG.cam; mood('normal', 0); go(null); document.activeElement?.blur() }
 $('go').onclick = startRace; $('otra').onclick = () => EV ? go('campeonato') : startRace(); $('reiniciar').onclick = () => { bank(S.pts); startRace() }; $('rep').onclick = () => endReplay();

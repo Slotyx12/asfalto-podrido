@@ -4,7 +4,7 @@ Juego 3D de carreras y combate de coches para el navegador, inspirado en los cl�
 
 Se gana de tres formas: cruzando la meta en primer lugar tras 3 vueltas, destrozando a todos los rivales o no dejando a nadie en pie antes de que se agote el tiempo.
 
-- **Dificultades:** Fácil, Normal, Difícil y Nightmare. En Nightmare es de noche y hay peatones y sangre realista. Contenido violento, solo para adultos.
+- **Dificultades:** Fácil, Normal, Difícil y Nightmare. En Difícil y Nightmare hay minas en la calzada, menos en la contrarreloj. En Nightmare es de noche y hay peatones y sangre realista. Contenido violento, solo para adultos.
 - **Ciudades:** cada una tiene 3 misiones. Con 2 cumplidas se abre la siguiente. El progreso se guarda en el navegador.
 - **Carrera:** el marcador muestra tu puesto, la distancia en segundos con el rival de delante y un mapa del circuito con los objetos por colores. Ir justo detrás de otro coche da rebufo.
 - **Modos:** carrera, contrarreloj (contra tu mejor tiempo), supervivencia (oleadas sin meta) y persecución (escapar de la policía en 16 controles).
@@ -55,6 +55,7 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/marcas.js`, `api/marcas.js` | Clasificación de contrarreloj: pantalla y servidor |
 | `js/fotos.js` | Carga de las fotos de materiales y cielos; si fallan, se usan las texturas dibujadas |
 | `js/fantasma.js` | Grabación, compresión y dibujo del fantasma de la contrarreloj |
+| `js/minas.js` | Minas de los niveles difíciles: dónde salen, explosión y cómo las esquivan los rivales |
 | `js/campeonato.js` | Calendario, puntos, reparaciones, jefe final y su pantalla |
 | `js/juego.js` | Rivales, reglas, cámara y marcador |
 | `js/menu.js` | Menús, tienda, configuración y teclado |

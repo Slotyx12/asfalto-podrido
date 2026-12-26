@@ -103,3 +103,5 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 24px;margin:6p
 #touch button{width:62px;height:62px}#touch [data-k=left]{left:12px!important;bottom:12px!important}#touch [data-k=right]{left:82px!important;bottom:12px!important}#touch [data-a=recover]{left:12px!important;bottom:82px!important;height:46px}#touch [data-a=nitro]{left:82px!important;bottom:82px!important;height:46px}
 #touch [data-k=up]{right:12px!important;bottom:82px!important}#touch [data-k=down]{right:12px!important;bottom:12px!important}#touch [data-k=hand]{right:82px!important;bottom:12px!important}#touch [data-a=repair]{right:82px!important;bottom:82px!important;height:46px}}
 @media(pointer:coarse) and (max-height:500px) and (max-width:680px){#hud #right button{right:0;top:122px;width:122px;min-height:40px}}
+.ley .mina i{border-radius:0;background:#1a1119;border:2px solid #ff2a1a;box-sizing:border-box;transform:rotate(45deg)}
+@media(max-height:700px){#hud #right .ley{display:none}}

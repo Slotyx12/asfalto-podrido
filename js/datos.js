@@ -17,11 +17,11 @@ const UPS = [
   { k: 'blind', name: 'Blindaje', txt: 'Recibes menos daño' }, { k: 'armas', name: 'Armas', txt: 'Pinchos, pala y cuchillas: haces más daño' }, { k: 'nitro', name: 'Nitro', txt: 'Una carga más por carrera' }];
 const PRIZE = [6000, 3500, 2000, 1000, 500, 250]; // puntos por puesto en meta
 const RIVALS = [
-  { name: 'Doña Bujía', st: 'limpia', color: 0x5b2a86, trim: 0xe8e0d0, mod: 'lolita', w: 1.95, l: 4.33, h: .6, cab: -.3, top: 36, eng: 19, grip: 5.4, mass: 1, arm: 1.1, shape: 'coupe' },
-  { name: 'El Tuercas', st: 'bruto', color: 0x127a75, trim: 0x15131a, mod: 'doutrive', pin: true, w: 1.85, l: 4.84, h: .85, cab: .2, top: 34, eng: 18, grip: 5.2, mass: 1.4, arm: .9, shape: 'truck' },
-  { name: 'Radial Ramírez', st: 'loco', color: 0xd8590f, trim: 0x15131a, mod: 'hotrod', w: 1.9, l: 4.4, h: .55, cab: -.5, top: 38, eng: 21, grip: 5.6, mass: .85, arm: 1.3, shape: 'coupe' },
-  { name: 'Sor Biela', st: 'rencor', color: 0xe6e0d2, trim: 0xb3150d, mod: 'hazer', w: 1.96, l: 4.44, h: .65, cab: -.2, top: 37, eng: 20, grip: 5.4, mass: 1.1, arm: 1, shape: 'muscle' },
-  { name: 'Gasóleo Gómez', st: 'muro', color: 0x35491f, trim: 0xc9681f, mod: 'md84', pin: true, w: 2.12, l: 5.44, h: 1, cab: .3, top: 32, eng: 17, grip: 5, mass: 1.9, arm: .75, shape: 'truck' }];
+  { name: 'Doña Bujía', st: 'limpia', color: 0x5b2a86, trim: 0xe8e0d0, mod: 'lolita', w: 1.95, l: 4.33, h: .6, cab: -.3, top: 36, eng: 19, grip: 5.4, mass: 1, arm: .95, shape: 'coupe' },
+  { name: 'El Tuercas', st: 'bruto', color: 0x127a75, trim: 0x15131a, mod: 'doutrive', pin: true, w: 1.85, l: 4.84, h: .85, cab: .2, top: 34, eng: 18, grip: 5.2, mass: 1.4, arm: .92, shape: 'truck' },
+  { name: 'Radial Ramírez', st: 'loco', color: 0xd8590f, trim: 0x15131a, mod: 'hotrod', w: 1.9, l: 4.4, h: .55, cab: -.5, top: 38, eng: 21, grip: 5.6, mass: .85, arm: 1.05, shape: 'coupe' },
+  { name: 'Sor Biela', st: 'rencor', color: 0xe6e0d2, trim: 0xb3150d, mod: 'hazer', w: 1.96, l: 4.44, h: .65, cab: -.2, top: 37, eng: 20, grip: 5.4, mass: 1.1, arm: .9, shape: 'muscle' },
+  { name: 'Gasóleo Gómez', st: 'muro', color: 0x35491f, trim: 0xc9681f, mod: 'md84', pin: true, w: 2.12, l: 5.44, h: 1, cab: .3, top: 32, eng: 17, grip: 5, mass: 1.9, arm: .88, shape: 'truck' }];
 const POLI = { name: 'Patrulla', st: 'poli', cop: true, color: 0xf0f2f4, trim: 0x1c4fb4, mod: 'phoenix93', w: 1.88, l: 4.9, h: .62, cab: -.3, top: 40, eng: 24, grip: 5.8, mass: 1.25, arm: 1, shape: 'coupe' };
 const MODES = [
   { id: 'carrera', name: 'Carrera', txt: 'Tres vueltas contra cinco rivales. Es el modo que cuenta para abrir ciudades.' },
@@ -32,8 +32,8 @@ const MODES = [
 const DIFFS = [
   { id: 'facil', name: 'Fácil', txt: 'Tiempo de sobra y rivales tranquilos.', time: 100, cp: 10, kill: 2, rs: .94, pace: .92, ra: 1.35, dmg: .4, hunt: 1, pts: 1 },
   { id: 'normal', name: 'Normal', txt: 'La carrera tal y como se pensó.', time: 70, cp: 6.5, kill: 1.5, rs: 1.08, pace: 1.04, ra: 1, dmg: .6, hunt: 2, pts: 1.5 },
-  { id: 'dificil', name: 'Difícil', txt: 'El reloj aprieta y tres rivales van a por ti.', time: 55, cp: 5.5, kill: 1.2, rs: 1.2, pace: 1.14, ra: .85, dmg: .85, hunt: 3, pts: 2 },
-  { id: 'nightmare', name: 'Nightmare', txt: 'Noche cerrada, peatones en vez de zombis y mucha más sangre. Contenido violento, solo para adultos.', time: 50, cp: 4.8, kill: 1, rs: 1.28, pace: 1.2, ra: .75, dmg: 1.05, hunt: 4, pts: 3, gore: true }];
+  { id: 'dificil', name: 'Difícil', txt: 'El reloj aprieta, tres rivales van a por ti y hay minas en la calzada.', minas: 14, time: 55, cp: 5.5, kill: 1.2, rs: 1.2, pace: 1.14, ra: .85, dmg: .85, hunt: 3, pts: 2 },
+  { id: 'nightmare', name: 'Nightmare', txt: 'Noche cerrada, muchas minas, peatones en vez de zombis y mucha más sangre. Contenido violento, solo para adultos.', minas: 24, time: 50, cp: 4.8, kill: 1, rs: 1.28, pace: 1.2, ra: .75, dmg: 1.05, hunt: 4, pts: 3, gore: true }];
 // Cada misión lee un contador guardado por ciudad. Con 2 de las 3 primeras se abre la siguiente ciudad; las de «extra» dan puntos (p).
 const NEED = 2;
 const CITIES = [
