@@ -25,7 +25,7 @@ const RU_NIE = ['#include <fog_fragment>', THREE.ShaderChunk.fog_fragment.replac
 const RU_ONDA = k => ['#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec2 w=ruP.xz;vec2 o=texture2D(ruM,w*.21+ruT*vec2(.021,.013)).ra+texture2D(ruM,w*.33-ruT*vec2(.017,.024)).ar-1.;vec2 g=texture2D(ruM,w*.37+vec2(ruT*.09,-ruT*.07)).ra-.5;o=o*${k}+g*ruL*.035;normal=normalize(normal+(viewMatrix*vec4(o.x,0.,o.y,0.)).xyz);}`]; // agua que se riza
 
 function ruidoso(m, id, cambios, local) { // añade el ruido a un material sin quitarle lo que ya tuviera; ruP es el punto en la ciudad o, con local, dentro del objeto
-  const antes = m.onBeforeCompile; m.onBeforeCompile = s => { antes.call(m, s); Object.assign(s.uniforms, ruU); s.vertexShader = 'varying vec3 ruP;\n' + s.vertexShader.replace('#include <fog_vertex>', local ? '#include <fog_vertex>\nruP=position;' : '#include <fog_vertex>\n{vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nruP=(modelMatrix*q).xyz;}'); let f = s.fragmentShader; for (const [a, b] of cambios) { if (!f.includes(a)) console.warn('ruido', id, a.slice(0, 60)); f = f.replace(a, () => b) } s.fragmentShader = RU_G + f };
+  const antes = m.onBeforeCompile; m.onBeforeCompile = s => { antes.call(m, s); Object.assign(s.uniforms, ruU); s.vertexShader = 'varying vec3 ruP;\n' + s.vertexShader.replace('#include <fog_vertex>', local ? '#include <fog_vertex>\nruP=position;' : '#include <fog_vertex>\n{vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nruP=(modelMatrix*q).xyz;}'); let f = s.fragmentShader; for (const [a, b] of cambios) { if (!f.includes(a)) console.warn('ruido', id, a.slice(0, 60)); f = f.replace(a, () => b) } s.fragmentShader = RU_G + GI_G + f };
   m.customProgramCacheKey = () => 'ruido-' + id; m.needsUpdate = true; return m }
 
 /* ---- suelo: manchas grandes, desgaste, grietas y zonas que se secan antes que otras ---- */
@@ -62,4 +62,4 @@ vec4 w=texture2D(ruM,u*.4+o+vec2(0.,q.y*.1));vec2 p=u*.52+o.yx+(w.ra-.5)*.13;vec
 /* ---- lo que cambia en cada imagen ---- */
 function ruidoDraw(dt) {
   ruU.ruT.value = tAll % 1000; ruU.ruQ.value = CFG.q; const V = ruU.ruV.value, k = dt * .0022; V.x = (V.x + (.5 + windV.x * 3) * k) % 1; V.y = (V.y + (.35 + windV.z * 3) * k) % 1;
-  ruU.ruN.value = SKYB && !SKYB.night ? .5 * clamp(1 - CW.o * 1.1, 0, 1) * (1 - CW.fog) : 0; ruU.ruB.value = CW.fog * (CFG.q ? 1 : 0); ruU.ruH.value = CW.wet * (1 - CW.snow); ruU.ruL.value = CW.rain; const n = SKYB && SKYB.night; ruU.ocK.value.y = n ? .15 : .4; ruU.ocK.value.z = n ? .6 : 1 }
+  ruU.ruN.value = SKYB && !SKYB.night ? .5 * clamp(1 - CW.o * 1.1, 0, 1) * (1 - CW.fog) : 0; ruU.ruB.value = CW.fog * (CFG.q ? 1 : 0); ruU.ruH.value = CW.wet * (1 - CW.snow); ruU.ruL.value = CW.rain; const n = SKYB && SKYB.night; ruU.ocK.value.y = n ? .15 : .4; ruU.ocK.value.z = n ? .6 : 1; reboteDraw(dt) }
