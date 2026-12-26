@@ -25,13 +25,13 @@ function resetPropBodies() { if (PW) for (const p of W.props) if (p.body) { if (
 
 /* ---- coches ---- */
 function carBody(c) {
-  const d = c.d, wr = d.wr || 1, lift = d.lift || 0, M = 1000 * d.mass, R = .5 * wr, b = PW.createRigidBody(RP.RigidBodyDesc.dynamic().setTranslation(c.x, c.y, c.z).setRotation(yawQ(c.h)).setCcdEnabled(true).setCanSleep(false).setLinearDamping(0).setAngularDamping(.25));
+  const d = c.d, U = c.mesh.userData, X = U.M, k3 = U.k3, wr = U.wr || d.wr || 1, lift = X ? max(0, X.lo * k3 - .3) : d.lift || 0, M = 1000 * d.mass, R = .5 * wr, b = PW.createRigidBody(RP.RigidBodyDesc.dynamic().setTranslation(c.x, c.y, c.z).setRotation(yawQ(c.h)).setCcdEnabled(true).setCanSleep(false).setLinearDamping(0).setAngularDamping(.25));
   b.setAdditionalMassProperties(M, { x: 0, y: .3 + lift * .4, z: d.l * .015 }, { x: M * 1.7, y: M * 1.9, z: M * .62 }, { x: 0, y: 0, z: 0, w: 1 }, true);
-  const sp = isModel(d), lo = (sp ? .24 : .34) + lift, hi = (sp ? .9 : .42 + d.h) + lift, tall = d.shape === 'van', top = tall ? 1.02 : sp ? .4 : .78;
-  for (const D of [RP.ColliderDesc.roundCuboid(d.w * .5 - .1, (hi - lo) / 2 - .1, d.l * .5 + .02, .1).setTranslation(0, (hi + lo) / 2, .1), RP.ColliderDesc.roundCuboid(d.w * .34, top / 2 - .06, d.l * (tall ? .3 : .17), .06).setTranslation(0, hi + top / 2 - .06, tall ? -.12 * d.l : sp ? -.08 * d.l : .06 * d.l)]) {
+  const sp = isModel(d), lo = X ? X.lo * k3 + .03 : (sp ? .24 : .34) + lift, hi = X ? X.cin * k3 : (sp ? .9 : .42 + d.h) + lift, tall = d.shape === 'van', top = X ? (X.techo - X.cin) * k3 : tall ? 1.02 : sp ? .4 : .78;
+  for (const D of [RP.ColliderDesc.roundCuboid(d.w * .5 - .1, (hi - lo) / 2 - .1, d.l * .5 + .02, .1).setTranslation(0, (hi + lo) / 2, .1), RP.ColliderDesc.roundCuboid(d.w * .34, top / 2 - .06, X ? max(.3, (X.cab[1] - X.cab[0]) * k3 * .36) : d.l * (tall ? .3 : .17), .06).setTranslation(0, hi + top / 2 - .06, X ? (X.cab[0] + X.cab[1]) / 2 * k3 : tall ? -.12 * d.l : sp ? -.08 * d.l : .06 * d.l)]) {
     const k = PW.createCollider(D.setDensity(0).setFriction(.22).setRestitution(.16).setCollisionGroups(groups(G_BODY, 0xffff)).setActiveEvents(RP.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(M * 25), b); pCol.set(k.handle, { car: c }) }
   const v = PW.createVehicleController(b), K = 46 + (d.up ? d.up.cond * 5 : 0), rl = .34, cy = R + rl - GR / 4 / K; c.wY = cy; c.wR = R;
-  c.mesh.userData.wh.forEach((w, i) => { const p = w.o.position; v.addWheel({ x: p.x, y: cy, z: p.z }, { x: 0, y: -1, z: 0 }, { x: -1, y: 0, z: 0 }, rl, R); v.setWheelSuspensionStiffness(i, K); v.setWheelSuspensionCompression(i, .42 * 2 * Math.sqrt(K)); v.setWheelSuspensionRelaxation(i, .6 * 2 * Math.sqrt(K)); v.setWheelMaxSuspensionTravel(i, .3); v.setWheelMaxSuspensionForce(i, M * 90); v.setWheelSideFrictionStiffness(i, 1) });
+  U.wh.forEach((w, i) => { const p = w.o.position, r = w.R || R; w.dY = r - R; v.addWheel({ x: p.x, y: cy + r - R, z: p.z }, { x: 0, y: -1, z: 0 }, { x: -1, y: 0, z: 0 }, rl, r); v.setWheelSuspensionStiffness(i, K); v.setWheelSuspensionCompression(i, .42 * 2 * Math.sqrt(K)); v.setWheelSuspensionRelaxation(i, .6 * 2 * Math.sqrt(K)); v.setWheelMaxSuspensionTravel(i, .3); v.setWheelMaxSuspensionForce(i, M * 90); v.setWheelSideFrictionStiffness(i, 1) });
   c.body = b; c.veh = v; c.q = new T.Quaternion(0, sin(c.h / 2), 0, cos(c.h / 2)); snap(c);
 }
 const qT = new T.Quaternion(), vT = new T.Vector3(), snap = c => { c.p0 = [c.x, c.y, c.z, c.h, c.vx, c.vy, c.vz, c.w] };
@@ -74,7 +74,7 @@ const asinC = v => Math.asin(clamp(v, -1, 1));
 function place(c, dist = 0) {
   const m = c.mesh; m.position.set(c.x, c.y - .02, c.z); if (c.q && S.mode !== 'menu') m.quaternion.copy(c.q); else m.rotation.set(0, c.h, 0, 'YXZ'); c.spin += dist / (c.wR || .5);
   const bk = !c.dead && !!c.inp && S.mode !== 'menu' && (c.inp.th < 0 && c.vf > .5 || c.inp.hb); m.userData.brk.visible = bk; if (!c.dead) m.userData.tail.material.emissiveIntensity = bk ? 5 : SKY.night ? .7 : .12;
-  m.userData.wh.forEach((w, i) => { const lock = c.inp && c.inp.hb && !w.front; if (!lock) w.spin = c.spin; w.m.rotation.x = w.spin || 0; if (w.front) w.o.rotation.y = c.steer || 0; if (c.veh && S.mode !== 'menu') { const L = c.veh.wheelSuspensionLength(i), y = c.wY - (L ?? .3); w.y = w.y === undefined ? y : w.y + (y - w.y) * .5; w.o.position.y = w.y } });
+  m.userData.wh.forEach((w, i) => { const lock = c.inp && c.inp.hb && !w.front; if (!lock) w.spin = c.spin; w.m.rotation.x = w.spin || 0; if (w.front) w.o.rotation.y = c.steer || 0; if (c.veh && S.mode !== 'menu') { const L = c.veh.wheelSuspensionLength(i), y = c.wY + (w.dY || 0) - (L ?? .3); w.y = w.y === undefined ? y : w.y + (y - w.y) * .5; w.o.position.y = w.y } });
 }
 const vTot = { x: 0, y: 0, z: 0 };
 function stepPhysics(dt) {

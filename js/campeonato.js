@@ -1,6 +1,6 @@
 // Campeonato: cuatro carreras puntuables con clima fijado, daños que se arrastran y una final contra el jefe.
 const CPTS = [10, 7, 5, 3, 2, 1], CH_REP = 80, CH_PRIZE = { campeon: 30000, final: 8000, fuera: 3000 }, BOSSCAR = CARS.findIndex(c => c.cup);
-const BOSS = { name: 'Don Cárter', st: 'jefe', color: 0x14141a, trim: 0xd9a21b, w: 2.15, l: 4.85, h: .66, cab: -.4, top: 40, eng: 23, grip: 5.8, mass: 1.5, arm: .5, shape: 'muscle' };
+const BOSS = { name: 'Don Cárter', st: 'jefe', mod: 'duke', pin: true, color: 0x14141a, trim: 0xd9a21b, w: 1.95, l: 5.2, h: .66, cab: -.4, top: 40, eng: 23, grip: 5.8, mass: 1.5, arm: .5, shape: 'muscle' };
 Object.assign(TALK, { jefe: { ini: ['Llevo doce años ganando esto. Doce.', 'Has llegado lejos. Hasta aquí.'], pega: ['Nada personal. Bueno, un poco.', 'Cortesía de la casa.'], duele: ['Eso lo vas a pagar tú.', '¿Sabes lo que vale esa pintura?'], pasa: ['El sitio era mío.', 'Aprende a mirar por el retrovisor.'], pasado: ['Disfruta del aire limpio.', 'Nadie me adelanta dos veces.'], fin: ['Imposible… yo nunca… pierdo.'] } });
 // los rivales aprietan más en cada prueba; en la final, Don Cárter corre a su nivel de siempre y sus dos acompañantes, al de la cuarta
 const CH_UP = [.94, .98, 1.02, 1.06], CH_HUNT = [-1, 0, 0, 1], CH_TXT = ['Los rivales salen con calma.', 'Los rivales aprietan un poco más.', 'Los rivales ya van en serio.', 'Los rivales lo dan todo por entrar en la final.'];

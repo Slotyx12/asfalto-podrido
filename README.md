@@ -45,6 +45,7 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/mundo.js` | Construcción de las ciudades y monumentos |
 | `js/calle.js` | Volumen de las fachadas, mobiliario urbano, cables y coches aparcados |
 | `js/coches.js`, `js/gente.js` | Modelos de coches, zombis y peatones |
+| `js/coches3d.js` | Carga los modelos de coche de `coches3d/`; si alguno falla, sale la carrocería de `js/coches.js` |
 | `js/fisica.js` | Física con Rapier: suspensión, neumáticos, choques y daños |
 | `js/clima.js` | Hora, cielo, lluvia, nieve, viento, agarre, neumáticos y tiempo real |
 | `api/tiempo.js` | Consulta el tiempo actual a Open-Meteo y lo guarda 15 minutos |
@@ -58,6 +59,8 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/juego.js` | Rivales, reglas, cámara y marcador |
 | `js/menu.js` | Menús, tienda, configuración y teclado |
 | `tools/coches.py` | Reduce el modelo «Car Concept» a `models/deportivo.bin` |
+| `tools/coches3d.js`, `tools/coches3d.ps1` | Reducen los coches de carreras (GLB) y componen sus texturas |
+| `tools/aparcados.js`, `tools/aparcados.ps1` | Lo mismo con los coches aparcados |
 | `tools/mapas.py` | Genera `maps/*.json` desde OpenStreetMap |
 
 ## Despliegue en Vercel
@@ -78,6 +81,7 @@ Sin base de datos, el juego la oculta y todo lo demás funciona igual. Para acti
 - Tiempo real: [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Su servicio gratuito es solo para uso no comercial.
 - Mapas: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia ODbL.
 - Deportivos: a partir de [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), de Khronos Group y Unity Fan, licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Simplificado, deformado y repintado.
+- `coches3d/`: coches de carreras de [Daniel Zhabotinsky](https://sketchfab.com/DanielZhabotinsky) y coches aparcados de [Comrade1280](https://sketchfab.com/comrade1280), licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Reducidos y repintados; la lista completa está en `coches3d/LICENCIA.txt`.
 - `modelos/`: personas y movimientos de [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), licencia MIT (texto en `modelos/LICENCIA.txt`), reducidos. `gente.bin` lleva las mallas y las posturas; los `.jpg`, la ropa y las caras. Los dibuja `js/modelos.js`; si no cargan, salen los muñecos de `js/gente.js`.
 - `textures/`: fotos de [Poly Haven](https://polyhaven.com), CC0, reducidas: `asphalt_04`, `concrete_pavement`, `red_bricks_04`, `painted_plaster_wall`, `leafy_grass`, `clay_roof_tiles_02` y los cielos `kloofendal_48d_partly_cloudy_puresky`, `qwantani_late_afternoon_puresky`, `belfast_sunset_puresky`, `qwantani_sunrise_puresky` y `kloofendal_overcast_puresky`.
 - `sounds/derrape.mp3`: [Car tire squeal skid loop](https://opengameart.org/content/car-tire-squeal-skid-loop), de Tom Haigh (audible-edge), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). `sounds/risas.mp3`: [Maniacal Laughter Pack 1](https://opengameart.org/content/maniacal-laughter-pack-1), de AuraVoice, CC0.

@@ -58,6 +58,9 @@ function modeResult() { // lo que se apunta y se cobra al acabar en los modos es
 
 /* ---- luces y sirena de la policía ---- */
 function copLights(c) {
+  if (c.mesh.userData.M) { // el modelo ya trae el puente de luces: se encienden sus dos mitades
+    const k = c.mesh.userData.k3; c.cop = true; c.lb = [[-.24, 0xff2010], [.24, 0x1c50ff]].map(([x, h]) => { const m = new T.Mesh(box(.42, .1, .15), new T.MeshStandardMaterial({ color: lin(h), emissive: lin(h), emissiveIntensity: 1, transparent: true, opacity: .8 })); m.position.set(x * k, 1.385 * k, -.445 * k); c.mesh.add(m); return m }); return;
+  }
   const P = c.mesh.userData.parts, w = c.d.w, l = c.d.l; let y = 1; for (const m of P) { const a = m.userData.p0; for (let i = 0; i < a.length; i += 3) if (abs(a[i]) < .3 && a[i + 2] < 0 && a[i + 2] > -.25 * l && a[i + 1] > y) y = a[i + 1] } c.cop = true; const mk = (x, h) => { const m = new T.Mesh(box(.42, .14, .26), new T.MeshStandardMaterial({ color: lin(h), emissive: lin(h), emissiveIntensity: 1 })); m.position.set(x, y + .06, -.1 * l); c.mesh.add(m); return m }; const b = new T.Mesh(box(1.1, .05, .3), new T.MeshStandardMaterial({ color: 0x101012 })); b.position.set(0, y, -.1 * l); c.mesh.add(b);
   for (const s of [-1, 1]) { const q = new T.Mesh(box(.02, .16, l * .5), new T.MeshStandardMaterial({ color: lin(0x1c4fb4), roughness: .4 })); q.position.set(s * w * .5, .62, -.02 * l); c.mesh.add(q) } c.lb = [mk(-.3, 0xff2010), mk(.3, 0x1c50ff)];
 }

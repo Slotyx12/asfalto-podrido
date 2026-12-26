@@ -1,0 +1,26 @@
+Modelos de coche de esta carpeta
+================================
+
+Todos se publican con licencia Creative Commons Atribución 4.0 Internacional (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/deed.es
+
+Coches de carreras (.bin), coches.jpg, coches-mr.jpg, patrulla.jpg y blindado.jpg: Daniel Zhabotinsky, https://sketchfab.com/DanielZhabotinsky
+- exterminator.bin (Avispón): "Exterminator '00 - Low poly model", https://sketchfab.com/3d-models/exterminator-00-low-poly-model-857f048c4bbb40b4be4fb0b765a52116
+- rancher50.bin (El Yunque): "Rancher '50 Custom - Low Poly model", https://sketchfab.com/3d-models/rancher-50-custom-low-poly-model-7f75854aba96417f8279bd9f1b24e6b2
+- shvan.bin (La Fantasma): "Shvan '92 - Low poly model", https://sketchfab.com/3d-models/shvan-92-low-poly-model-09d718c9cf72401b8534d265a06a803f
+- phoenix71.bin (El Drac): "Phoenix 455 '71 - Low poly model", https://sketchfab.com/3d-models/phoenix-455-71-low-poly-model-955edc733c6d44fabc0ad7c246a15896
+- rancher80.bin (La Bèstia): "Rancher '80 Lifted - Low Poly model", https://sketchfab.com/3d-models/rancher-80-lifted-low-poly-model-fbf1767c4c3a450caa59c6431af79263
+- duke.bin (La Mortaja y Don Cárter): "Duke '69 - Low Poly Model", https://sketchfab.com/3d-models/duke-69-low-poly-model-46fed79f600c4fc69e060991f9e3e4f9
+- lolita.bin (Doña Bujía): "Lolita '91 - Low poly model", https://sketchfab.com/3d-models/lolita-91-low-poly-model-128691a403ec4dd5af28c2e7c9037a3a
+- doutrive.bin (El Tuercas): "Doutrive '78 - Low poly model", https://sketchfab.com/3d-models/doutrive-78-low-poly-model-30700a84311c4bea9ef722f0773ce92a
+- hotrod.bin (Radial Ramírez): "Coupe '33 Hotrod #1 - Low poly model", https://sketchfab.com/3d-models/coupe-33-hotrod-1-low-poly-model-1f00f875bd594469ad41e377585dc0fc
+- hazer.bin (Sor Biela): "Hazer Turbo '81 - Low poly model", https://sketchfab.com/3d-models/hazer-turbo-81-low-poly-model-ef6411864cd24046aad6ae75dbdb7ea7
+- md84.bin (Gasóleo Gómez): "MD '84 Armored - Low poly model", https://sketchfab.com/3d-models/md-84-armored-low-poly-model-26e809cce40e4359a3199649f12ef295
+- phoenix93.bin (Patrulla): "Phoenix '93 Interceptor - Low poly model", https://sketchfab.com/3d-models/phoenix-93-interceptor-low-poly-model-ac4a91cb1b184ebd82c598c1bc54ba3d
+
+Coches aparcados (aparcados.bin y aparcados.jpg): Comrade1280, https://sketchfab.com/comrade1280
+- "Generic passenger car pack", https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5
+
+Cambios sobre los originales: se han reducido y convertido a un formato propio, se han juntado y rebajado las texturas,
+se han quitado los emblemas y las matrículas, y se han repintado con colores, matrícula y rótulos propios.
+Los autores no respaldan este juego ni los cambios.

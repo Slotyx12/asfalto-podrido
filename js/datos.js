@@ -1,15 +1,15 @@
 // Datos del juego: coches, rivales, dificultades, ciudades y misiones. Aquí se ajusta el equilibrio.
 const CARS = [
   { name: 'La Parca', txt: 'Equilibrado', color: 0xb3150d, trim: 0x15131a, w: 2, l: 4.5, h: .62, cab: -.35, top: 46, eng: 24, grip: 5.2, mass: 1, arm: 1, shape: 'coupe' },
-  { name: 'Avispón', txt: 'Rápido y frágil', color: 0xf0b010, trim: 0x15131a, w: 1.9, l: 4.2, h: .52, cab: -.45, top: 55, eng: 30, grip: 5.8, mass: .75, arm: 1.4, shape: 'coupe' },
-  { name: 'El Yunque', txt: 'Lento, pero aplasta', color: 0x3c4c55, trim: 0xc9681f, w: 2.3, l: 4.9, h: .95, cab: .25, top: 40, eng: 21, grip: 4.8, mass: 1.9, arm: .6, shape: 'truck' },
+  { name: 'Avispón', txt: 'Rápido y frágil', color: 0xf0b010, trim: 0x15131a, mod: 'exterminator', w: 1.92, l: 4.7, h: .52, cab: -.45, top: 55, eng: 30, grip: 5.8, mass: .75, arm: 1.4, shape: 'coupe' },
+  { name: 'El Yunque', txt: 'Lento, pero aplasta', color: 0x3c4c55, trim: 0xc9681f, mod: 'rancher50', w: 2.08, l: 5.13, h: .95, cab: .25, top: 40, eng: 21, grip: 4.8, mass: 1.9, arm: .6, shape: 'truck' },
   // de pago
-  { name: 'La Fantasma', txt: 'Furgoneta dura de pelar', color: 0xd9d6cc, trim: 0x7a1510, w: 2.2, l: 4.9, h: .95, cab: .75, top: 43, eng: 23, grip: 5, mass: 1.6, arm: .62, atk: 1.1, shape: 'van', price: 25000 },
+  { name: 'La Fantasma', txt: 'Furgoneta dura de pelar', color: 0xd9d6cc, trim: 0x7a1510, mod: 'shvan', w: 2.05, l: 5.14, h: .95, cab: .75, top: 43, eng: 23, grip: 5, mass: 1.6, arm: .62, atk: 1.1, shape: 'van', price: 25000 },
   { name: 'Tramuntana', txt: 'La más rápida de la calle', color: 0x1557b8, trim: 0xe8e4da, w: 2.05, l: 4.6, h: .46, cab: -.2, top: 63, eng: 34, grip: 6.6, mass: .95, arm: 1.15, shape: 'coupe', price: 60000 },
-  { name: 'El Drac', txt: 'Muerde más de lo que ladra', color: 0x1f6b35, trim: 0xe0a51c, w: 2.15, l: 4.8, h: .68, cab: -.4, top: 54, eng: 31, grip: 6, mass: 1.35, arm: .75, atk: 1.45, shape: 'muscle', price: 90000 },
-  { name: 'La Bèstia', txt: 'Ruedas gigantes, cero modales', color: 0x2a2a30, trim: 0xd8261c, w: 2.45, l: 5, h: 1, cab: .2, top: 50, eng: 29, grip: 5.8, mass: 2.6, arm: .42, atk: 1.6, shape: 'truck', wr: 1.36, lift: .3, price: 150000 },
+  { name: 'El Drac', txt: 'Muerde más de lo que ladra', color: 0x1f6b35, trim: 0xe0a51c, mod: 'phoenix71', w: 2.06, l: 5.05, h: .68, cab: -.4, top: 54, eng: 31, grip: 6, mass: 1.35, arm: .75, atk: 1.45, shape: 'muscle', price: 90000 },
+  { name: 'La Bèstia', txt: 'Ruedas gigantes, cero modales', color: 0x2a2a30, trim: 0xd8261c, mod: 'rancher80', pin: true, w: 2.2, l: 5.42, h: 1, cab: .2, top: 50, eng: 29, grip: 5.8, mass: 2.6, arm: .42, atk: 1.6, shape: 'truck', wr: 1.36, lift: .3, price: 150000 },
   // premio del campeonato
-  { name: 'La Mortaja', txt: 'El coche de Don Cárter', color: 0x14141a, trim: 0xd9a21b, w: 2.15, l: 4.85, h: .66, cab: -.4, top: 59, eng: 33, grip: 6.4, mass: 1.5, arm: .62, atk: 1.5, shape: 'muscle', cup: true }];
+  { name: 'La Mortaja', txt: 'El coche de Don Cárter', color: 0x14141a, trim: 0xd9a21b, mod: 'duke', pin: true, w: 1.95, l: 5.2, h: .66, cab: -.4, top: 59, eng: 33, grip: 6.4, mass: 1.5, arm: .62, atk: 1.5, shape: 'muscle', cup: true }];
 // Mejoras de la tienda: tres niveles por coche
 const UPCOST = [4000, 10000, 20000];
 const UPS = [
@@ -17,12 +17,12 @@ const UPS = [
   { k: 'blind', name: 'Blindaje', txt: 'Recibes menos daño' }, { k: 'armas', name: 'Armas', txt: 'Pinchos, pala y cuchillas: haces más daño' }, { k: 'nitro', name: 'Nitro', txt: 'Una carga más por carrera' }];
 const PRIZE = [6000, 3500, 2000, 1000, 500, 250]; // puntos por puesto en meta
 const RIVALS = [
-  { name: 'Doña Bujía', st: 'limpia', color: 0x5b2a86, trim: 0xe8e0d0, w: 2, l: 4.4, h: .6, cab: -.3, top: 36, eng: 19, grip: 5.4, mass: 1, arm: 1.1, shape: 'coupe' },
-  { name: 'El Tuercas', st: 'bruto', color: 0x127a75, trim: 0x15131a, w: 2.2, l: 4.7, h: .85, cab: .2, top: 34, eng: 18, grip: 5.2, mass: 1.4, arm: .9, shape: 'truck' },
-  { name: 'Radial Ramírez', st: 'loco', color: 0xd8590f, trim: 0x15131a, w: 1.9, l: 4.3, h: .55, cab: -.5, top: 38, eng: 21, grip: 5.6, mass: .85, arm: 1.3, shape: 'coupe' },
-  { name: 'Sor Biela', st: 'rencor', color: 0xe6e0d2, trim: 0xb3150d, w: 2, l: 4.6, h: .65, cab: -.2, top: 37, eng: 20, grip: 5.4, mass: 1.1, arm: 1, shape: 'muscle' },
-  { name: 'Gasóleo Gómez', st: 'muro', color: 0x35491f, trim: 0xc9681f, w: 2.35, l: 5, h: 1, cab: .3, top: 32, eng: 17, grip: 5, mass: 1.9, arm: .75, shape: 'truck' }];
-const POLI = { name: 'Patrulla', st: 'poli', cop: true, color: 0xf0f2f4, trim: 0x1c4fb4, w: 2.05, l: 4.6, h: .62, cab: -.3, top: 40, eng: 24, grip: 5.8, mass: 1.25, arm: 1, shape: 'coupe' };
+  { name: 'Doña Bujía', st: 'limpia', color: 0x5b2a86, trim: 0xe8e0d0, mod: 'lolita', w: 1.95, l: 4.33, h: .6, cab: -.3, top: 36, eng: 19, grip: 5.4, mass: 1, arm: 1.1, shape: 'coupe' },
+  { name: 'El Tuercas', st: 'bruto', color: 0x127a75, trim: 0x15131a, mod: 'doutrive', pin: true, w: 1.85, l: 4.84, h: .85, cab: .2, top: 34, eng: 18, grip: 5.2, mass: 1.4, arm: .9, shape: 'truck' },
+  { name: 'Radial Ramírez', st: 'loco', color: 0xd8590f, trim: 0x15131a, mod: 'hotrod', w: 1.9, l: 4.4, h: .55, cab: -.5, top: 38, eng: 21, grip: 5.6, mass: .85, arm: 1.3, shape: 'coupe' },
+  { name: 'Sor Biela', st: 'rencor', color: 0xe6e0d2, trim: 0xb3150d, mod: 'hazer', w: 1.96, l: 4.44, h: .65, cab: -.2, top: 37, eng: 20, grip: 5.4, mass: 1.1, arm: 1, shape: 'muscle' },
+  { name: 'Gasóleo Gómez', st: 'muro', color: 0x35491f, trim: 0xc9681f, mod: 'md84', pin: true, w: 2.12, l: 5.44, h: 1, cab: .3, top: 32, eng: 17, grip: 5, mass: 1.9, arm: .75, shape: 'truck' }];
+const POLI = { name: 'Patrulla', st: 'poli', cop: true, color: 0xf0f2f4, trim: 0x1c4fb4, mod: 'phoenix93', w: 1.88, l: 4.9, h: .62, cab: -.3, top: 40, eng: 24, grip: 5.8, mass: 1.25, arm: 1, shape: 'coupe' };
 const MODES = [
   { id: 'carrera', name: 'Carrera', txt: 'Tres vueltas contra cinco rivales. Es el modo que cuenta para abrir ciudades.' },
   { id: 'crono', name: 'Contrarreloj', txt: 'Tres vueltas a solas contra tu mejor tiempo, sin rivales ni objetos, en seco y sin viento.' },
