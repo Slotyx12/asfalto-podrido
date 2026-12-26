@@ -50,6 +50,9 @@ Sitio estático, sin compilación. Necesita un servidor local, porque los mapas 
 | `js/datos.js` | Coches, mejoras, precios, premios, rivales, dificultades, ciudades y misiones |
 | `js/ruido.js` | Ruido procedural para suelo, fachadas, cielo, agua, humo y fuego |
 | `js/normales.js` | Mapas de normales de fachadas, losetas, piedra, troncos y grietas |
+| `js/destrozos.js` | Muebles que se rompen, cascotes, onda expansiva y marcas de bala |
+| `js/ametralladora.js` | Ametralladora: balas, trazadoras, fogonazo y retroceso |
+| `js/optica.js` | Reflejo del suelo mojado, niebla con volumen, enfoque y desenfoque por movimiento |
 | `js/rebote.js` | Iluminación global: luz que rebota en fachadas y suelo, farolas y faros |
 | `js/sombras.js` | Sombras suaves del sol, con penumbra según la distancia |
 | `js/oclusion.js` | Oclusión ambiental: cielo visible en cada calle y huecos de los materiales |

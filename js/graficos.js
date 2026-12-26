@@ -45,12 +45,29 @@ function setSky(id) { // hora de base; las nubes y demás las mezcla lookSky (cl
 
 /* ---- posproceso ---- */
 let aoPass = null, comp = null, finalPass = null, fxaa = null, bloom = null;
-const FINAL = { uniforms: { tDiffuse: { value: null }, t: { value: 0 }, ex: { value: 1 }, night: { value: 0 }, hurt: { value: 0 }, speed: { value: 0 }, glare: { value: 0 }, sunP: { value: new T.Vector2() }, asp: { value: 1 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t,ex,night,hurt,speed,glare,asp;uniform vec2 sunP;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec2 q=u-.5;float r=dot(q,q);vec3 c=texture2D(tDiffuse,u).rgb;if(speed>.01){for(int i=1;i<6;i++)c+=texture2D(tDiffuse,u-q*float(i)*.012*speed*smoothstep(.02,.3,r)).rgb;c/=6.;}
+const FINAL = dep => ({ defines: dep ? { DEP: 1 } : {}, uniforms: { tDiffuse: { value: null }, t: { value: 0 }, ex: { value: 1 }, night: { value: 0 }, hurt: { value: 0 }, speed: { value: 0 }, glare: { value: 0 }, sunP: { value: new T.Vector2() }, asp: { value: 1 }, ...dep ? { dep: { value: null }, dofT: { value: null }, dofK: { value: 0 }, dofP: { value: new T.Vector2() }, mb: { value: 0 }, f: { value: new T.Vector2() }, cw: { value: new T.Matrix4() }, pv: { value: new T.Matrix4() }, cP: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, cV: { value: Array.from({ length: 6 }, () => new T.Vector3()) } } : {} }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform float t,ex,night,hurt,speed,glare,asp;uniform vec2 sunP;
+// ACES completo (RRT y ODT, ajuste de Stephen Hill): las luces fuertes pierden color poco a poco, como en el cine, en vez de quemarse
+vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
+#ifdef DEP
+uniform sampler2D dofT;uniform float dofK,mb;uniform vec2 dofP;uniform vec2 f;uniform mat4 cw,pv;uniform vec4 cP[6];uniform vec3 cV[6];${OPT_Z()}
+vec3 I(vec2 p){vec3 c=texture2D(tDiffuse,p).rgb;if(dofK>.5){vec4 d=texture2D(dofT,p);c=mix(c,d.rgb,smoothstep(.02,.4,d.a));}return c;}
+#else
+#define I(p) texture2D(tDiffuse,p).rgb
+#endif
+void main(){vec2 q=u-.5;float r=dot(q,q);vec3 c=I(u);
+#ifdef DEP
+if(dofK>.5&&mb<=0.){vec4 d=vec4(0.);for(int i=0;i<4;i++)d+=texture2D(dofT,u+dofP*vec2(i<2?1.:-1.,i==1||i==3?1.:-1.))*.25;c=mix(texture2D(tDiffuse,u).rgb,d.rgb,smoothstep(.02,.4,texture2D(dofT,u).a));}
+#endif
+#ifdef DEP
+if(mb>0.){vec3 P=cw[3].xyz+(cw*vec4((u*2.-1.)*f,-1.,0.)).xyz*Z(u);for(int i=0;i<6;i++){vec3 e=P-cP[i].xyz;if(dot(e,e)<cP[i].w*cP[i].w&&e.y>-.55){P-=cV[i];break;}}
+vec4 w=pv*vec4(P,1.);vec2 v=w.w>.1?(u-(w.xy/w.w*.5+.5))*mb:vec2(0.);float m=length(v);v*=min(1.,.045/max(m,1e-5));if(m>.0012){float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;for(int i=0;i<7;i++)c+=I(clamp(u+v*((float(i)+.5+j)/7.-.5),.001,.999));c/=8.;}}
+#else
+if(speed>.01){for(int i=1;i<6;i++)c+=I(u-q*float(i)*.012*speed*smoothstep(.02,.3,r));c/=6.;}
+#endif
 if(glare>.01){vec2 e=(u-sunP)*vec2(asp,1.);float gd=dot(e,e);c+=vec3(1.,.74,.42)*glare*(exp(-gd*70.)*.5+exp(-gd*14.)*.09)*smoothstep(sunP.y-.2,sunP.y-.04,u.y);}
-c=aces(c*ex*.66);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,mix(1.12,.9,night));c=mix(c,c*c*(3.-2.*c),.35);
-c*=1.-r*mix(.55,1.1,night);c=mix(c,vec3(.45,0.,0.)*(l+.25),hurt*smoothstep(.08,.45,r));c+=(fract(sin(dot(u*913.+t,vec2(12.9,78.2)))*43758.5)-.5)*mix(.018,.045,night);gl_FragColor=vec4(c,1.);}` };
+c=aces(c*ex*1.33);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,mix(1.12,.9,night));c=mix(c,c*c*(3.-2.*c),.35);
+c*=1.-r*mix(.55,1.1,night);c=mix(c,vec3(.45,0.,0.)*(l+.25),hurt*smoothstep(.08,.45,r));c+=(fract(sin(dot(u*913.+t,vec2(12.9,78.2)))*43758.5)-.5)*mix(.018,.045,night);gl_FragColor=vec4(c,1.);}` });
 // oclusión de pantalla: con la profundidad de la imagen oscurece rincones, bajos y pies de fachada, a dos escalas (medio metro y dos metros y medio), y solo en la parte de luz ambiente, que viene en el alfa. Se calcula a media resolución; con calidad automática es lo primero que se apaga
 let AO = !matchMedia('(pointer:coarse)').matches; // en móvil, solo con calidad alta
 class Contact extends T.Pass {
@@ -86,8 +103,8 @@ function setQuality() {
   else {
     ren.toneMapping = T.NoToneMapping; ren.outputEncoding = T.LinearEncoding;
     comp = new T.EffectComposer(ren, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter }));
-    comp.addPass(new T.RenderPass(scene, cam)); if ((q > 1 || AO) && ren.capabilities.isWebGL2) { for (const t of [comp.renderTarget1, comp.renderTarget2]) t.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType); comp.addPass(aoPass = new Contact(q > 1 ? 14 : 9)) } else aoPass = null; bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .32, .55, .95); comp.addPass(bloom);
-    finalPass = new T.ShaderPass(FINAL); comp.addPass(finalPass); fxaa = new T.ShaderPass(T.FXAAShader); comp.addPass(fxaa); finalPass.uniforms.ex.value = SKY.ex;
+    comp.addPass(new T.RenderPass(scene, cam)); if ((q > 1 || AO) && ren.capabilities.isWebGL2) { for (const t of [comp.renderTarget1, comp.renderTarget2]) t.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType); comp.addPass(aoPass = new Contact(q > 1 ? 14 : 9)) } else aoPass = null; lentes(q); bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .4, .6, .95); brilloEmisor(bloom); comp.addPass(bloom); if (enfoque) comp.addPass(enfoque);
+    finalPass = new T.ShaderPass(FINAL(!!aoPass)); comp.addPass(finalPass); fxaa = new T.ShaderPass(T.FXAAShader); comp.addPass(fxaa); finalPass.uniforms.ex.value = SKY.ex;
   }
   ren.toneMappingExposure = SKY.ex; scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true }); fit();
 }
@@ -96,7 +113,7 @@ function fit() {
   if (comp) { comp.setPixelRatio(p); comp.setSize(w, h); fxaa.material.uniforms.resolution.value.set(1 / (w * p), 1 / (h * p)) } const s = $('sangre'); s.width = w / 2; s.height = h / 2;
 }
 addEventListener('resize', fit);
-const render = () => { verCalle(); ruU.ocA.value = 0; reflejos(); ruU.ocA.value = aoPass ? 1 : 0; comp ? comp.render() : ren.render(scene, cam) };
+const render = () => { verCalle(); ruU.ocA.value = 0; reflejos(); reflejoSuelo(); movimiento(); ruU.ocA.value = aoPass ? 1 : 0; comp ? comp.render() : ren.render(scene, cam) };
 
 /* ---- geometría ---- */
 const M4 = (x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, s = 1) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), new T.Vector3(s, s, s));

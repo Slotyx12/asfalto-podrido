@@ -52,7 +52,7 @@ const CITIES = [
 const LAPS = 3, NZ = 120, REPAIR = 600, NCP = 8;
 
 /* ---- progreso y configuración, guardados en este navegador ---- */
-const CFG_DEF = { q: 1, music: 60, fx: 80, cam: 0, steer: 100, shake: true, gore: true, fps: false, auto: true, vib: true, replay: true };
+const CFG_DEF = { q: 1, music: 60, fx: 80, cam: 0, steer: 100, shake: true, blur: true, gore: true, fps: false, auto: true, vib: true, replay: true };
 const SAVE = { cfg: { ...CFG_DEF }, prog: {}, best: {}, city: 'barcelona', open: [], diff: 1, car: 0, money: 0, own: [0, 1, 2], up: {}, game: 'carrera', hora: 'ciudad', clima: 'sorpresa', tyres: ['serie'], tyre: 'serie', crono: {}, fan: 'yo', surv: {}, gr: {}, nick: '', uid: '', champ: null, cups: {} };
 // antes el orden era Castellbisbal, Granollers, Lleida y Barcelona: quien ya jugaba conserva las ciudades que tenía abiertas
 function oldOpen(p) { const L = ['castellbisbal'], n = (c, m) => m.filter(([k, v]) => ((p[c] || {})[k] || 0) >= v).length; if (n('castellbisbal', [['cars', 3], ['kills', 40], ['wins', 1]]) < NEED) return L; L.push('granollers'); if (n('granollers', [['cars', 6], ['kills', 90], ['combo', 5]]) < NEED) return L; L.push('lleida'); if (n('lleida', [['cars', 10], ['kills', 150], ['hard', 1]]) >= NEED) L.push('barcelona'); return L }

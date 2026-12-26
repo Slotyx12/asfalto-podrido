@@ -14,7 +14,7 @@ const ocluye = (p, hueco = 'ocQ', q = p) => [OC_AO, `${OC_AO}
 #if defined(USE_ENVMAP)&&defined(STANDARD)
 reflectedLight.indirectSpecular*=computeSpecularOcclusion(saturate(dot(geometry.normal,geometry.viewDir)),oc,material.specularRoughness);
 #endif
-ocI=dot(reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular,vec3(.3,.6,.1));}`];
+ocE=dot(totalEmissiveRadiance,vec3(.3,.6,.1));ocI=dot(reflectedLight.indirectDiffuse+reflectedLight.indirectSpecular,vec3(.3,.6,.1));}`];
 const OC_FIN = ['#include <fog_fragment>', '#include <fog_fragment>' + RU_FIN];
 const OC = {
   suelo: ocluye('ruP'), objeto: [ocluye(OC_W, '1.'), OC_FIN],
